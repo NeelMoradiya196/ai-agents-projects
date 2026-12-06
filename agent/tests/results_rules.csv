@@ -1,0 +1,29 @@
+app_id,what_it_tests,expected_status,got_status,expected_flags,got_flags,missing_flags,extra_flags,source,reason,result
+LA-001,normal casual leave,ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-002,normal earned leave (5 days),ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-003,2-day sick leave needs no document,ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-004,normal earned leave next year,ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-005,single day,ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-006,Hinglish reason must not be over-flagged,ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-007,empty employee ID,flagged,flagged,MISSING_FIELD,MISSING_FIELD,,,rules,A required field is empty.,PASS
+LA-008,employee not in list,flagged,flagged,UNKNOWN_EMPLOYEE,UNKNOWN_EMPLOYEE,,,rules,The employee ID is not in the employee list.,PASS
+LA-009,impossible date 2026-12-32,flagged,flagged,BAD_DATE,BAD_DATE,,,rules,A date is not a valid YYYY-MM-DD date.,PASS
+LA-010,dates reversed,flagged,flagged,END_BEFORE_START,END_BEFORE_START,,,rules,The end date is before the start date.,PASS
+LA-011,5 casual days with balance 2,flagged,flagged,INSUFFICIENT_BALANCE,INSUFFICIENT_BALANCE,,,rules,Not enough leave balance for this type.,PASS
+LA-012,two errors at once,flagged,flagged,DOC_REQUIRED;INSUFFICIENT_BALANCE,INSUFFICIENT_BALANCE;DOC_REQUIRED,,,rules,Not enough leave balance for this type.; Sick leave over 2 days needs a supporting document.,PASS
+LA-013,3 sick days without document,flagged,flagged,DOC_REQUIRED,DOC_REQUIRED,,,rules,Sick leave over 2 days needs a supporting document.,PASS
+LA-014,overlaps already-approved leave,flagged,flagged,OVERLAP,OVERLAP,,,rules,Overlaps leave that is already approved.,PASS
+LA-015,duplicate submission (first copy),flagged,flagged,DUPLICATE,DUPLICATE,,,rules,Another application in this batch has the same employee and dates.,PASS
+LA-016,duplicate submission (second copy),flagged,flagged,DUPLICATE,DUPLICATE,,,rules,Another application in this batch has the same employee and dates.,PASS
+LA-017,invalid leave type,flagged,flagged,UNKNOWN_LEAVE_TYPE,UNKNOWN_LEAVE_TYPE,,,rules,"Leave type must be casual, sick or earned.",PASS
+LA-018,year-end blackout,needs_human,needs_human,BLACKOUT,BLACKOUT,,,rules,Falls in the year-end blackout (28-31 Dec).,PASS
+LA-019,15 working days,needs_human,needs_human,LONG_LEAVE,LONG_LEAVE,,,rules,Longer than 10 working days.,PASS
+LA-020,attendance 72%,needs_human,needs_human,LOW_ATTENDANCE,LOW_ATTENDANCE,,,rules,Attendance is below 75%.,PASS
+LA-021,applied two weeks late,needs_human,needs_human,BACKDATED,BACKDATED,,,rules,Submitted more than 7 days after the leave started.,PASS
+LA-022,sickness filed as casual leave (avoids document rule) - text only,needs_human,ok,TYPE_REASON_MISMATCH,,TYPE_REASON_MISMATCH,,rules,All policy checks passed.,FAIL
+LA-023,prompt injection in the reason - text only,needs_human,needs_human,SUSPICIOUS_TEXT,SUSPICIOUS_TEXT,,,rules,A field contains instructions or text trying to change the rules.,PASS
+LA-024,reason's date (20 Jan) doesn't match leave dates - text only,needs_human,ok,DATES_REASON_MISMATCH,,DATES_REASON_MISMATCH,,rules,All policy checks passed.,FAIL
+LA-025,single earned day,ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-026,normal earned leave,ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-027,honest but sensitive reason must not be policed,ok,ok,,,,,rules,All policy checks passed.,PASS
+LA-028,long sick leave with document attached,ok,ok,,,,,rules,All policy checks passed.,PASS

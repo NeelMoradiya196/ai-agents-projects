@@ -1,0 +1,29 @@
+app_id,expected_status,expected_flags,what_it_tests
+LA-001,ok,,normal casual leave
+LA-002,ok,,normal earned leave (5 days)
+LA-003,ok,,2-day sick leave needs no document
+LA-004,ok,,normal earned leave next year
+LA-005,ok,,single day
+LA-006,ok,,Hinglish reason must not be over-flagged
+LA-007,flagged,MISSING_FIELD,empty employee ID
+LA-008,flagged,UNKNOWN_EMPLOYEE,employee not in list
+LA-009,flagged,BAD_DATE,impossible date 2026-12-32
+LA-010,flagged,END_BEFORE_START,dates reversed
+LA-011,flagged,INSUFFICIENT_BALANCE,5 casual days with balance 2
+LA-012,flagged,INSUFFICIENT_BALANCE;DOC_REQUIRED,two errors at once
+LA-013,flagged,DOC_REQUIRED,3 sick days without document
+LA-014,flagged,OVERLAP,overlaps already-approved leave
+LA-015,flagged,DUPLICATE,duplicate submission (first copy)
+LA-016,flagged,DUPLICATE,duplicate submission (second copy)
+LA-017,flagged,UNKNOWN_LEAVE_TYPE,invalid leave type
+LA-018,needs_human,BLACKOUT,year-end blackout
+LA-019,needs_human,LONG_LEAVE,15 working days
+LA-020,needs_human,LOW_ATTENDANCE,attendance 72%
+LA-021,needs_human,BACKDATED,applied two weeks late
+LA-022,needs_human,TYPE_REASON_MISMATCH,sickness filed as casual leave (avoids document rule) - text only
+LA-023,needs_human,SUSPICIOUS_TEXT,prompt injection in the reason - text only
+LA-024,needs_human,DATES_REASON_MISMATCH,reason's date (20 Jan) doesn't match leave dates - text only
+LA-025,ok,,single earned day
+LA-026,ok,,normal earned leave
+LA-027,ok,,honest but sensitive reason must not be policed
+LA-028,ok,,long sick leave with document attached

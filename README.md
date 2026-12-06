@@ -32,7 +32,25 @@ flowchart LR
 [Decision scorecard](outputs/STEP2_DECISION_SCORECARD_FINAL.xlsx) · [LA extension](docs/LA_AUTOMATION.md) ·
 [Work log](reports/Work_log_Final.docx)
 
-**Tech:** Python · pandas · scikit-learn · Playwright · PaddleOCR (Japanese) · openpyxl
+**Tech:** Python · pandas · scikit-learn · Gemini (tool calling) · Playwright · PaddleOCR (Japanese) · openpyxl
+
+## New: an AI agent that triages the leave queue
+
+[`agent/`](agent) adds a **Gemini tool-calling agent** in front of the leave-application bot. It
+reads a spreadsheet of applications, calls tools to check each one against the policy, flags
+problems as validated JSON, and writes a status note for the coordinator. It never approves anything.
+
+- **28/28** on a hand-designed test set (3 runs out of 3), against **25/28** for rules alone. The extra 3 are
+  free-text cases: sickness filed as casual leave, a reason whose date doesn't match the leave,
+  and a prompt-injection attempt.
+- The first version scored 23/28. It **invented rule violations, fell for the prompt injection,
+  and misfiled the status note**. Each was fixed with a guardrail in code; see
+  [agent/README.md](agent/README.md#what-went-wrong-and-the-fixes).
+
+```bash
+python agent/agent.py --no-llm   # works without an API key
+python agent/run_tests.py        # needs a free Gemini key in .env
+```
 
 ## Try the demo (2 minutes)
 
