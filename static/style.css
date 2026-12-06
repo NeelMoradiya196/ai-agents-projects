@@ -6,15 +6,16 @@
   --pos: #2f8f5b; --neg: #c2463b; --mix: #c98a16; --neu: #8a93a3;
   --warn-bg: #fff4d6; --warn-ink: #5e4300; --err: #b3261e;
   --display: "Geist", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, Consolas, monospace;
-  color-scheme: light dark;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Dark theme. The inline script in index.html sets data-theme before first paint, from the
+   saved choice or else the device setting; the header toggle switches and saves it. */
+:root[data-theme="dark"] {
+    color-scheme: dark;
     --bg: #101216; --card: #181b21; --ink: #eceef2; --muted: #a3a9b5; --line: #2a2e36; --line-2: #22262d;
     --marigold: #ffc933; --mark: rgba(255, 201, 51, .28);
     --pos: #5cc28a; --neg: #ef7a6f; --mix: #e8b34b; --neu: #8f98aa;
     --warn-bg: #2c2414; --warn-ink: #f2d38d; --err: #ff8a80;
-  }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -36,11 +37,15 @@ body { margin: 0; background: var(--bg); color: var(--ink);
   border: 1px solid rgba(255,255,255,.22); font-weight: 600; white-space: nowrap; }
 .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pos); }
 .badge.off::before { background: var(--marigold); }
-@media (prefers-color-scheme: dark) {
-  .top { background: #08090b; color: var(--ink); border-bottom: 1px solid var(--line); }
-  .top :focus-visible { outline-color: var(--ink); }
-}
 .top :focus-visible { outline-color: var(--bg); }
+[data-theme="dark"] .top { background: #08090b; color: var(--ink); border-bottom: 1px solid var(--line); }
+[data-theme="dark"] .top :focus-visible { outline-color: var(--ink); }
+.themebtn { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 99px; cursor: pointer;
+  background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.22); }
+.themebtn:hover { background: rgba(255,255,255,.1); }
+.themebtn svg { width: 18px; height: 18px; }
+.themebtn .sun, [data-theme="dark"] .themebtn .moon { display: none; }
+[data-theme="dark"] .themebtn .sun { display: block; }
 
 main { max-width: 1060px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 32px) 60px; }
 
@@ -169,5 +174,7 @@ td:nth-child(2) { min-width: 280px; }
   .tile + .tile { border-left: 0; padding-left: 0; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
 }
+.brand span { white-space: nowrap; }
+@media (max-width: 400px) { .badge { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 [hidden] { display: none !important; }

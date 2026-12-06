@@ -13,6 +13,21 @@ fetch("/api/health").then((r) => r.json()).then((h) => {
   if (h.max_reviews) $("#maxRev").textContent = Number(h.max_reviews).toLocaleString("en-IN");
 }).catch(() => { $("#aiBadge").textContent = "server offline"; });
 
+// ---- light / dark theme ----
+const themeBtn = $("#themeToggle"), darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function savedTheme() { try { return localStorage.getItem("theme"); } catch { return null; } }
+function setTheme(t, save) {
+  document.documentElement.setAttribute("data-theme", t);
+  const label = t === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  themeBtn.setAttribute("aria-label", label); themeBtn.title = label;
+  document.querySelector('meta[name="theme-color"]').content = t === "dark" ? "#08090b" : "#16181d";
+  if (save) try { localStorage.setItem("theme", t); } catch { /* private mode: choice lasts this visit */ }
+}
+setTheme(document.documentElement.getAttribute("data-theme") || "light", false);
+themeBtn.addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark", true));
+// follow the device setting until the visitor picks a theme themselves
+darkQuery.addEventListener("change", (e) => { if (!savedTheme()) setTheme(e.matches ? "dark" : "light", false); });
+
 // ---- input ----
 document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
   tab = b.dataset.tab;
