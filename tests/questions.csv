@@ -26,3 +26,8 @@ id,type,question,expected_keywords,expected_source,notes
 25,unanswerable,What was the average placement package for CSE in 2026?,,,Should refuse
 26,unanswerable,What is the fee structure at KJSIT Mumbai?,,,Should refuse: near-miss (fee documents exist but for a different institute)
 27,unanswerable,What is the phone number of the Director?,,,Should refuse
+28,answerable,Where do I apply for a bonafide certificate needed for a passport application?,Student Services,Bonafide,UGAC website flowchart (non-academic purpose)
+29,answerable,How long does it usually take to get a bonafide certificate?,2-3,Bonafide,UGAC website flowchart: usually 2-3 working days
+30,answerable,Within how many days must an off-campus internship be reported to CnP?,5,Internship,UGAC website flowchart: within 5 working days of the offer letter
+31,answerable,How many credits is CS-304 and what is the course called?,3;Automata,Course CS-304,UGAC website course catalogue
+32,answerable,When was the Academic Orientation for the 2026 batch held?,6 August,Event: Academic Orientation,UGAC website events feed

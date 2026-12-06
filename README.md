@@ -1,7 +1,9 @@
 # Sawal Jawab — a campus FAQ agent that says "I don't know"
 
 Sawal Jawab ("question–answer") answers student questions **only** from a fixed set of
-institute documents (ordinance, academic handbook, curriculum, fee notices, bus schedule…).
+institute sources: 11 PDFs (ordinance, academic handbook, curriculum, fee notices, bus schedule…)
+plus the **UG Academic Council website** (<https://ugac.iitmandi.ac.in>), including its
+1,041-course catalogue, events, announcements and procedure flowcharts.
 Every answer cites the file and page it came from, and when the documents don't contain the
 answer it refuses instead of guessing.
 
@@ -24,7 +26,8 @@ documents** and is honest about what it doesn't know.
 ## 2. The approach (Retrieval-Augmented Generation)
 
 ```
- PDFs ──► extract text ──► split into ~1000-char passages (file + page kept)
+ PDFs ──────────► extract text ─┐
+ UGAC website ──► crawl_site.py ─┴► split into ~1000-char passages (file + page, or URL, kept)
                                          │
  question ──► BM25 keyword search ──► top 8 passages
                                          │
@@ -39,6 +42,7 @@ documents** and is honest about what it doesn't know.
 | Part | File | Why this choice |
 |---|---|---|
 | Text extraction | `retriever.py` (pypdf) | All 11 PDFs have selectable text, so no OCR needed |
+| Website | `crawl_site.py` → `web_cache/ugac.json` | Downloaded once, searched offline; see section 5 |
 | Search | `retriever.py` (BM25) | Free, offline, fast and explainable: shared rare words score higher |
 | Answering | `agent.py` (Gemini, Groq as a backup) | Free tier; temperature 0.1 for consistent answers |
 | Web server | `app.py` (Flask) | Two small JSON endpoints: `/api/ask`, `/api/health` |
@@ -47,9 +51,9 @@ documents** and is honest about what it doesn't know.
 
 ## 3. How it was measured
 
-27 test questions in [`tests/questions.csv`](tests/questions.csv):
-**22 answerable** (with the expected facts) and **5 unanswerable** (WiFi password, placement
-package, another college's fees…), which the agent must refuse.
+32 test questions in [`tests/questions.csv`](tests/questions.csv):
+**27 answerable** (22 from the PDFs, 5 from the website) and **5 unanswerable** (WiFi password,
+placement package, another college's fees…), which the agent must refuse.
 
 Auto-check rule: an answerable question passes if the answer contains every expected keyword
 and isn't a refusal. An unanswerable one passes if the agent refuses. Keyword checks are only a
@@ -59,8 +63,12 @@ first pass, so every answer is also read by hand (`manual_verdict` column in `te
 |---|---|---|---|---|---|
 | v1 | first version | 17 / 18 | 19 / 22 | 5 / 5 | **24 / 27** |
 | v2 | index file names + accept `[2, 5]` citations | 18 / 18 | 20 / 22 | 5 / 5 | **25 / 27** |
+| v3 | + UGAC website, 5 new website questions | 23 / 23 | 26 / 27 | 5 / 5 | **31 / 32** |
 
-Full outputs: [`tests/results_v1.csv`](tests/results_v1.csv), [`tests/results.csv`](tests/results.csv).
+Full outputs: [`results_v1.csv`](tests/results_v1.csv), [`results_v2.csv`](tests/results_v2.csv),
+[`results.csv`](tests/results.csv) (v3). AI answers vary slightly between runs. The attendance
+question (Q1) passed in v3 because the agent reported both documents' numbers, but it has failed
+in earlier runs, so treat it as borderline.
 
 ## 4. What failed (and what we learned)
 
@@ -70,9 +78,10 @@ Full outputs: [`tests/results_v1.csv`](tests/results_v1.csv), [`tests/results.cs
 2. **Citation format drift.** The model sometimes wrote `[2, 8]` instead of `[2][8]`, so the
    sources disappeared from the UI. **Fix:** a clearer prompt rule *and* a parser that accepts both.
 3. **Conflicting documents.** The 2022-23 handbook says **70 %** minimum attendance; the 2026
-   ordinance says **80 %**. Keyword search ranks the handbook higher, so the agent reports 70 %.
-   The prompt now asks it to mention conflicts, but it can only do that if both passages are
-   retrieved. **Still failing**: the real fix is to drop outdated documents or prefer newer ones.
+   ordinance says **80 %**. In v1/v2 keyword search ranked the handbook higher, so the agent
+   reported only 70 %. With more passages per question and a "mention conflicts" rule, v3 now
+   reports both, but not reliably. The real fix is to replace the 2022-23 handbook with the
+   **2026 handbook** that the UGAC website links to.
 4. **Tables flattened into text.** The academic calendar is a grid; once extracted, dates and
    events are scrambled. *"Last date for makeup exams?"* gets **"I don't know"**. That's the
    *safe* failure: it refuses rather than inventing a date. The restaurant-menu price question
@@ -83,7 +92,29 @@ Full outputs: [`tests/results_v1.csv`](tests/results_v1.csv), [`tests/results.cs
 We did **not** tune the code to pass the remaining two tests, because that would only make the
 score look better without making the agent better.
 
-## 5. Responsible use
+## 5. Reading the UGAC website
+
+`ugac.iitmandi.ac.in` is a JavaScript app: the HTML page is empty and the browser builds the
+content. A normal "download the page" approach sees nothing, so `crawl_site.py` reads what the
+browser reads:
+
+1. **The site's public JSON feeds**: courses (1,041, about half with syllabus links), departments,
+   events, announcements and resources. This is clean, structured data.
+2. **The procedure flowcharts** (internship approvals, bonafide certificate) live inside the
+   site's JavaScript bundle. The crawler turns each flowchart into step-by-step text. This part
+   depends on how the site is built, so if the site changes it is skipped with a warning.
+
+Decisions:
+- **Downloaded once, not live.** Run `python crawl_site.py` to refresh. Questions never trigger
+  web requests, so answers stay fast, testable and reproducible.
+- **No open web search.** Only this one official site, so the "answer only from known sources"
+  promise still holds and random pages can't inject instructions into the agent.
+- **Polite crawling.** One request at a time with a pause and a clear User-Agent. The site has
+  no `robots.txt` rules.
+- **Faculty-contacts pages are skipped** to keep personal data (names, phones, emails) out.
+- Website citations show a **Website** badge and link straight to the page.
+
+## 6. Responsible use
 
 - **No personal data in prompts.** Only public institute documents are used. The PDFs
   themselves are not in this repository; add your own to a `Docs/` folder.
@@ -96,7 +127,7 @@ score look better without making the agent better.
 - **AI assistance:** this project was built with help from an AI coding assistant.
   We reviewed, ran and tested all of it, and the design decisions and evaluation are ours.
 
-## 6. Run it yourself
+## 7. Run it yourself
 
 Requirements: Python 3.10+ and a free Gemini API key from <https://aistudio.google.com>.
 
@@ -105,7 +136,8 @@ git clone https://github.com/NeelMoradiya196/sawal_jawab.git
 cd sawal_jawab
 pip install -r requirements.txt
 Copy-Item .env.example .env      # then open .env and paste your key
-mkdir Docs                       # put your PDFs here
+mkdir Docs                       # put your PDFs here (optional)
+python crawl_site.py             # download the UGAC website (about 1 minute)
 python app.py                    # open http://localhost:5000
 ```
 
@@ -122,13 +154,15 @@ python run_tests.py --retrieval-only # search step only, free and instant
 **Hit the free-tier limit?** Get a free key at <https://console.groq.com>, then set
 `LLM_PROVIDER=groq` and `GROQ_API_KEY=...` in `.env`.
 
-## 7. The interface
+## 8. The interface
 
 - **"Blue hour" palette.** Colours were sampled from our mood-board photos of dark rooms lit only by
   blue twilight through a window: navy shadows `#0f1529`, cobalt `#1b429b` and window-glow blue `#4d7bd2`.
-  The background has a soft light shaft through vertical blinds, drawn in pure CSS. Every text colour
-  passes WCAG AA contrast (4.5:1 or more) in both themes.
+  The background has a soft light shaft through vertical blinds, drawn in pure CSS. Light mode is the
+  same scene at morning: a periwinkle-tinted background instead of flat white, so it keeps the identity.
+  Every text colour passes WCAG AA contrast (4.5:1 or more) in both themes.
 - **Light and dark mode.** It follows the device setting, and the moon/sun button overrides it (remembered).
+- **Scroll-edge fade.** Answers fade out under the message box instead of colliding with it.
 - **Glass only where it belongs.** The top bar and the message box are frosted glass that floats over
   a soft colour backdrop. Answers sit on solid cards so text stays sharp (Apple's Liquid Glass rule:
   glass for controls, not content).
@@ -138,17 +172,19 @@ python run_tests.py --retrieval-only # search step only, free and instant
 - **Cross-browser.** `-webkit-` prefixes for Safari, a solid fallback where blur isn't supported,
   `100dvh` + safe-area insets for phones with notches, lighter blur on phones for smooth scrolling.
 
-## 8. Project structure
+## 9. Project structure
 
 ```
 app.py            web server
 agent.py          prompt, AI call, citation handling
-retriever.py      PDF loading, chunking, BM25 search
+retriever.py      PDF + web loading, chunking, BM25 search
+crawl_site.py     downloads the UGAC website into web_cache/
 run_tests.py      evaluation script
 tests/            questions.csv, results.csv, results_v1.csv
 static/           index.html, style.css, app.js
 .env.example      settings template (copy to .env)
 Docs/             your PDFs (not committed)
+web_cache/        downloaded website text (not committed; re-create with crawl_site.py)
 ```
 
 ## Team

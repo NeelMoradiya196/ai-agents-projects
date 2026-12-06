@@ -39,7 +39,8 @@ Rules you must always follow:
 
 def build_prompt(question: str, hits) -> str:
     blocks = [
-        f"[{i}] (from {chunk.source}, page {chunk.page})\n{chunk.text}"
+        (f"[{i}] (from the UGAC website page '{chunk.source}', {chunk.url})\n{chunk.text}" if chunk.url
+         else f"[{i}] (from {chunk.source}, page {chunk.page})\n{chunk.text}")
         for i, (chunk, _score) in enumerate(hits, start=1)
     ]
     return "Passages:\n\n" + "\n\n".join(blocks) + f"\n\nQuestion: {question}"
@@ -102,7 +103,7 @@ class Agent:
         hits = self.retriever.search(question, top_k=TOP_K)
 
         passages = [
-            {"n": i, "source": c.source, "page": c.page, "snippet": c.text[:400], "score": round(s, 2)}
+            {"n": i, "source": c.source, "page": c.page, "url": c.url, "snippet": c.text[:400], "score": round(s, 2)}
             for i, (c, s) in enumerate(hits, start=1)
         ]
 

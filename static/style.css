@@ -8,28 +8,29 @@
    window-glow blue #4d7bd2, dusty-blue walls #415382.
    All text pairs pass WCAG AA (4.5:1) - ratios noted beside them. */
 :root {
-  --bg: #edf1f9;
-  --surface: #ffffff;
-  --surface-2: #e9eef8;
-  --text: #0b1430;             /* 18.2:1 on white */
-  --muted: #475473;            /* 7.5:1 on white, 6.7:1 on bg */
+  /* light = the same scene at blue-hour morning: tinted, not washed-out white */
+  --bg: #d9e2f5;               /* periwinkle dusk */
+  --surface: #f9fbff;
+  --surface-2: #edf2fc;
+  --text: #0b1430;             /* 17.5:1 on surface, 14.0:1 on bg */
+  --muted: #3f4b6b;            /* 8.3:1 on surface, 6.6:1 on bg */
   --accent: #1b429b;           /* cobalt - white text on it: 9.1:1 */
   --on-accent: #ffffff;
-  --accent-soft: #e3eafb;
-  --accent-text: #1b429b;      /* 7.6:1 on accent-soft */
-  --border: rgba(11, 20, 48, 0.10);
-  --border-strong: rgba(11, 20, 48, 0.24);
-  --shadow: 0 1px 2px rgba(11, 20, 48, 0.06), 0 8px 24px -12px rgba(11, 20, 48, 0.22);
-  --glass-fill: rgba(255, 255, 255, 0.60);
-  --glass-edge: rgba(255, 255, 255, 0.80);
-  --refuse-bg: #fff6e6;        /* warm lamp-light: the only warm colour */
-  --refuse-text: #6b4800;      /* 7.7:1 */
-  --refuse-border: #efd7a3;
+  --accent-soft: #dfe7fb;
+  --accent-text: #1b429b;      /* 7.4:1 on accent-soft, 8.8:1 on surface */
+  --border: rgba(27, 66, 155, 0.13);
+  --border-strong: rgba(27, 66, 155, 0.30);
+  --shadow: 0 1px 2px rgba(27, 66, 155, 0.08), 0 12px 30px -14px rgba(27, 66, 155, 0.38);
+  --glass-fill: rgba(238, 243, 253, 0.58);
+  --glass-edge: rgba(255, 255, 255, 0.70);
+  --refuse-bg: #fff4df;        /* warm lamp-light: the only warm colour */
+  --refuse-text: #6b4800;      /* 7.5:1 */
+  --refuse-border: #ecd19a;
   --danger: #b42318;
-  --orb-a: rgba(77, 123, 210, 0.36);
-  --orb-b: rgba(27, 66, 155, 0.18);
-  --orb-c: rgba(65, 83, 130, 0.20);
-  --blind: rgba(255, 255, 255, 0.45);
+  --orb-a: rgba(47, 95, 208, 0.55);   /* cobalt window glow */
+  --orb-b: rgba(27, 66, 155, 0.26);
+  --orb-c: rgba(110, 145, 220, 0.40);
+  --blind: rgba(255, 255, 255, 0.55); /* daylight slats over the glow */
   color-scheme: light;
 }
 
@@ -252,6 +253,10 @@ button { cursor: pointer; }
 .src .num { flex: none; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 8px; background: var(--accent-soft); color: var(--accent-text); font-size: 0.75rem; font-weight: 650; }
 .src .name { flex: 1; min-width: 0; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .src .page { flex: none; font-size: 0.8125rem; color: var(--muted); }
+.src .page.web { padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 0.75rem; font-weight: 600; }
+.src-link { display: inline-flex; align-items: center; min-height: 44px; margin: -4px 8px 6px 42px; color: var(--accent-text); font-size: 0.875rem; font-weight: 600; text-underline-offset: 3px; }
+.src-link::after { content: "97"; margin-left: 4px; }
+@media (max-width: 480px) { .src-link { margin-left: 8px; } }
 .src .chev { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; transition: transform 0.2s ease; }
 .src[open] .chev { transform: rotate(90deg); }
 .src blockquote {
@@ -285,11 +290,13 @@ button { cursor: pointer; }
   bottom: 0;
   z-index: 10;
   width: 100%;
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 8px max(12px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
+  padding: 14px max(12px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
+  /* scroll-edge effect: content fades out before it reaches the composer and small print */
+  background: linear-gradient(to top, var(--bg) 55%, transparent);
 }
 .composer {
+  max-width: 736px;
+  margin: 0 auto;
   display: flex;
   align-items: flex-end;
   gap: 8px;

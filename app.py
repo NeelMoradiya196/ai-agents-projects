@@ -23,8 +23,11 @@ def index():
 
 @app.get("/api/health")
 def health():
-    docs = sorted({c.source for c in agent.retriever.chunks})
-    return jsonify(provider=provider_name(), documents=docs, chunks=len(agent.retriever.chunks))
+    chunks = agent.retriever.chunks
+    docs = sorted({c.source for c in chunks if not c.url})
+    web_pages = len({(c.source, c.url) for c in chunks if c.url})
+    return jsonify(provider=provider_name(), documents=docs, web_pages=web_pages,
+                   web_fetched_at=agent.retriever.web_fetched_at, chunks=len(chunks))
 
 
 @app.post("/api/ask")

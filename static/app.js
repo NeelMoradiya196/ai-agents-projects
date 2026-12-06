@@ -23,7 +23,7 @@
     var t = root.dataset.theme;
     var light = document.getElementById("tcLight"), dark = document.getElementById("tcDark");
     if (!t || !light || !dark) return;
-    var bg = t === "dark" ? "#070a16" : "#edf1f9";
+    var bg = t === "dark" ? "#070a16" : "#d9e2f5";
     light.content = bg; dark.content = bg;
   }
   function updateThemeButton() {
@@ -62,37 +62,36 @@
   }
 
   // Turn the AI's plain text into safe DOM: paragraphs, "- " bullet lists, **bold**, and [n] citation buttons.
-  function renderAnswer(text, id, sourceNums) {
+  // alias maps a passage number to the number of the source it is shown under (duplicates merged).
+  var BULLET = /^\s*([-*•]|\d+\.)\s+/;
+  function renderAnswer(text, id, alias) {
     var box = el("div", "answer");
-    var blocks = text.split(/\n{2,}/);
-    blocks.forEach(function (block) {
-      var lines = block.split("\n");
-      var isList = lines.every(function (l) { return /^\s*([-*•]|\d+\.)\s+/.test(l) || !l.trim(); });
-      if (isList) {
-        var ul = el("ul");
-        lines.forEach(function (l) {
-          if (!l.trim()) return;
+    text.split(/\n{2,}/).forEach(function (block) {
+      var list = null, para = null;
+      block.split("\n").forEach(function (line) {
+        if (!line.trim()) return;
+        if (BULLET.test(line)) {
+          para = null;
+          if (!list) { list = el("ul"); box.appendChild(list); }
           var li = el("li");
-          appendInline(li, l.replace(/^\s*([-*•]|\d+\.)\s+/, ""), id, sourceNums);
-          ul.appendChild(li);
-        });
-        box.appendChild(ul);
-      } else {
-        var p = el("p");
-        lines.forEach(function (l, i) {
-          if (i) p.appendChild(document.createElement("br"));
-          appendInline(p, l, id, sourceNums);
-        });
-        box.appendChild(p);
-      }
+          appendInline(li, line.replace(BULLET, ""), id, alias);
+          list.appendChild(li);
+        } else {
+          list = null;
+          if (para) para.appendChild(document.createElement("br"));
+          else { para = el("p"); box.appendChild(para); }
+          appendInline(para, line, id, alias);
+        }
+      });
     });
     return box;
   }
-  function appendInline(parent, line, id, sourceNums) {
-    // "[2, 5]" -> "[2][5]" so each citation becomes its own button
+  function appendInline(parent, line, id, alias) {
+    // "[2, 5]" -> "[2][5]" so each citation becomes its own button; "[1], [3]" -> "[1][3]"
     line = line.replace(/\[(\d+(?:\s*,\s*\d+)+)\]/g, function (_, g) {
       return g.split(/\s*,\s*/).map(function (n) { return "[" + n + "]"; }).join("");
-    });
+    }).replace(/\]\s*,\s*\[/g, "][");
+    var lastCite = null;
     var parts = line.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[\d+\])/g);
     parts.forEach(function (part) {
       if (!part) return;
@@ -103,15 +102,20 @@
         parent.appendChild(el("strong", null, bold[1]));
       } else if (ital) {
         parent.appendChild(el("em", null, ital[1]));
-      } else if (cite && sourceNums.indexOf(+cite[1]) !== -1) {
-        var b = el("button", "cite", cite[1]);
+      } else if (cite && alias[+cite[1]]) {
+        var n = alias[+cite[1]];
+        if (n === lastCite) return;          // same source cited twice in a row
+        lastCite = n;
+        var b = el("button", "cite", String(n));
         b.type = "button";
-        b.setAttribute("aria-label", "Show source " + cite[1]);
-        b.addEventListener("click", function () { openSource(id, cite[1]); });
+        b.setAttribute("aria-label", "Show source " + n);
+        b.addEventListener("click", function () { openSource(id, n); });
         parent.appendChild(b);
+        return;
       } else if (!cite) {
         parent.appendChild(document.createTextNode(part));
       }
+      if (!cite && part.trim()) lastCite = null;
     });
   }
   function openSource(id, n) {
@@ -152,24 +156,37 @@
       m.appendChild(el("p", null, "I couldn't find this in the campus documents, so I won't guess. Try rephrasing, or ask the relevant office."));
       return chat.appendChild(m);
     }
-    var nums = (data.sources || []).map(function (s) { return s.n; });
-    m.appendChild(renderAnswer(data.answer, id, nums));
+    // Merge passages from the same file page / web page into one source entry
+    var alias = {}, firstByKey = {}, unique = [];
+    (data.sources || []).forEach(function (s) {
+      var key = s.url || (s.source + "#" + s.page);
+      if (!firstByKey[key]) { firstByKey[key] = s.n; unique.push(s); }
+      alias[s.n] = firstByKey[key];
+    });
+    m.appendChild(renderAnswer(data.answer, id, alias));
 
-    if (data.sources && data.sources.length) {
+    if (unique.length) {
       var wrap = el("div", "sources");
       wrap.appendChild(el("h3", null, "Sources"));
-      data.sources.forEach(function (s) {
+      unique.forEach(function (s) {
         var d = el("details", "src");
         d.id = "src-" + id + "-" + s.n;
         var sum = el("summary");
         sum.appendChild(el("span", "num", String(s.n)));
-        var name = el("span", "name", prettyName(s.source));
+        var name = el("span", "name", s.url ? s.source : prettyName(s.source));
         name.title = s.source;
         sum.appendChild(name);
-        sum.appendChild(el("span", "page", "p. " + s.page));
+        sum.appendChild(el("span", "page" + (s.url ? " web" : ""), s.url ? "Website" : "p. " + s.page));
         sum.appendChild(svg('<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'));
         d.appendChild(sum);
         d.appendChild(el("blockquote", null, s.snippet.trim() + (s.snippet.length >= 400 ? "…" : "")));
+        if (s.url && /^https:\/\//.test(s.url)) {
+          var link = el("a", "src-link", "Open page on ugac.iitmandi.ac.in");
+          link.href = s.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          d.appendChild(link);
+        }
         wrap.appendChild(d);
       });
       m.appendChild(wrap);
@@ -256,7 +273,10 @@
   fetch("/api/health")
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (d && d.documents) docCount.textContent = "Answers from " + d.documents.length + " campus documents";
+      if (!d || !d.documents) return;
+      var text = "Answers from " + d.documents.length + " documents";
+      if (d.web_pages) text += " + UGAC website";
+      docCount.textContent = text;
     })
     .catch(function () {});
 })();

@@ -8,6 +8,7 @@ easy to explain: passages that share more (and rarer) words with the
 question score higher.
 """
 
+import json
 import os
 import re
 import unicodedata
@@ -16,7 +17,9 @@ from dataclasses import dataclass
 from pypdf import PdfReader
 from rank_bm25 import BM25Okapi
 
-DOCS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Docs")
+HERE = os.path.dirname(os.path.abspath(__file__))
+DOCS_DIR = os.path.join(HERE, "Docs")
+WEB_CACHE = os.path.join(HERE, "web_cache", "ugac.json")   # made by crawl_site.py
 
 CHUNK_SIZE = 1000      # characters per passage
 CHUNK_OVERLAP = 200    # characters shared between neighbouring passages,
@@ -34,8 +37,9 @@ they them his her its there their than then so if not no any all about into
 @dataclass
 class Chunk:
     text: str
-    source: str   # PDF file name
-    page: int     # page number (1-based)
+    source: str   # PDF file name, or web page title
+    page: int     # page number (1-based); 0 for web pages
+    url: str = "" # set for web pages
 
 
 def normalise(text: str) -> str:
@@ -84,16 +88,31 @@ def load_chunks(docs_dir: str = DOCS_DIR) -> list[Chunk]:
     return chunks
 
 
+def load_web_chunks(cache_file: str = WEB_CACHE) -> tuple[list[Chunk], str]:
+    """Web pages saved by crawl_site.py. Returns (chunks, fetched_at); empty if never crawled."""
+    if not os.path.exists(cache_file):
+        return [], ""
+    with open(cache_file, encoding="utf-8") as f:
+        data = json.load(f)
+    chunks = []
+    for d in data.get("documents", []):
+        for piece in split_text(normalise(d["text"])):
+            chunks.append(Chunk(piece, d["title"], 0, d["url"]))
+    return chunks, data.get("fetched_at", "")
+
+
 def title_words(file_name: str) -> str:
     """'UG_ORDINANCE_WEBSITE_IITMandi.pdf' -> 'UG ORDINANCE WEBSITE IITMandi'"""
     return re.sub(r"[_\-()]+", " ", os.path.splitext(file_name)[0])
 
 
 class Retriever:
-    def __init__(self, docs_dir: str = DOCS_DIR):
-        self.chunks = load_chunks(docs_dir)
+    def __init__(self, docs_dir: str = DOCS_DIR, web_cache: str = WEB_CACHE):
+        self.chunks = load_chunks(docs_dir) if os.path.isdir(docs_dir) else []
+        web, self.web_fetched_at = load_web_chunks(web_cache)
+        self.chunks += web
         if not self.chunks:
-            raise RuntimeError(f"No readable PDFs found in {docs_dir}")
+            raise RuntimeError(f"No PDFs in {docs_dir} and no web cache. Add PDFs or run crawl_site.py.")
         # The file name is indexed too: some documents (e.g. SCEE.pdf) never
         # mention their own title inside the text.
         self.bm25 = BM25Okapi([tokenize(title_words(c.source) + " " + c.text) for c in self.chunks])
