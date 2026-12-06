@@ -129,27 +129,71 @@ def from_feeds() -> list[dict]:
 STR = r"`([^`]*)`"   # a JavaScript template-literal string
 
 
-def flow_to_text(flow: str) -> str:
-    """Turn one flowchart object into readable step-by-step text."""
-    lines = []
-    nodes = list(re.finditer(r"(\w+):\{kind:`(\w+)`", flow))
-    for i, node in enumerate(nodes):
-        seg = flow[node.end(): nodes[i + 1].start() if i + 1 < len(nodes) else len(flow)]
+def parse_flow(flow: str) -> dict:
+    """Flowchart object -> {node_id: {kind, title, body, notes, options, next, emails, attachments}}."""
+    nodes = {}
+    starts = list(re.finditer(r"(\w+):\{kind:`(\w+)`", flow))
+    for i, m in enumerate(starts):
+        seg = flow[m.end(): starts[i + 1].start() if i + 1 < len(starts) else len(flow)]
+        options = re.findall(r"\{label:" + STR + r",branch:" + STR + r",next:`(\w+)`\}", seg)
+        emails = re.findall(r"\{label:" + STR + r",addr:" + STR + r"\}", seg)
+        rest = re.sub(r"options:\[.*?\}\]", "", seg)            # so option 'next' isn't read as the node's
         title = re.search(r"title:" + STR, seg)
         body = re.search(r"body:" + STR, seg)
         meta = re.search(r"meta:\[(.*?)\]", seg)
-        options = re.findall(r"label:" + STR, seg)
-        line = f"- {title.group(1) if title else node.group(1)}"
-        if node.group(2) == "decision":
-            line += " (decision)"
-        if body:
-            line += f": {body.group(1)}"
-        if meta:
-            line += " Note: " + " ".join(re.findall(STR, meta.group(1)))
-        if options:
-            line += " Options: " + " / ".join(options) + "."
-        lines.append(line)
-    return "\n".join(lines)
+        attach = re.search(r"attachments:\[(.*?)\]", seg)
+        nxt = re.search(r"next:`(\w+)`", rest)
+        nodes[m.group(1)] = {
+            "kind": m.group(2),
+            "title": clean(title.group(1)) if title else m.group(1),
+            "body": clean(body.group(1)) if body else "",
+            "notes": [clean(n) for n in re.findall(STR, meta.group(1))] if meta else [],
+            "options": options, "emails": emails,
+            "attachments": re.findall(STR, attach.group(1)) if attach else [],
+            "next": nxt.group(1) if nxt else None,
+        }
+    return nodes
+
+
+def describe(node: dict) -> str:
+    text = node["title"] + (f": {node['body']}" if node["body"] else "")
+    if node["emails"]:
+        text += " Email " + ", ".join(f"{label}: {addr}" for label, addr in node["emails"]) + "."
+    if node["attachments"]:
+        text += " Attach: " + ", ".join(node["attachments"]) + "."
+    if node["notes"]:
+        text += " Note: " + " ".join(node["notes"])
+    return text
+
+
+def flow_to_text(flow: str) -> str:
+    """Spell out every path through the flowchart, e.g.
+    'Path: Yes, I got one! > 6 Months' followed by its numbered steps."""
+    nodes = parse_flow(flow)
+    if "start" not in nodes:
+        return "\n".join(f"- {describe(n)}" for n in nodes.values())
+    paths = []
+
+    def walk(node_id, choices, steps, seen):
+        while node_id and node_id in nodes and node_id not in seen:
+            seen = seen | {node_id}
+            node = nodes[node_id]
+            if node["options"]:                       # a question: follow every answer
+                if node["kind"] != "start":
+                    steps = steps + [f"Decide: {node['title']}"]
+                for label, _branch, nxt in node["options"]:
+                    walk(nxt, choices + [clean(label)], steps, seen)
+                return
+            steps = steps + [describe(node)]
+            node_id = node["next"]
+        paths.append((choices, steps))
+
+    walk("start", [], [], frozenset())
+    blocks = []
+    for choices, steps in paths:
+        head = "If you choose: " + " > ".join(choices) if choices else "Steps"
+        blocks.append(head + "\n" + "\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)))
+    return "\n\n".join(blocks)
 
 
 def from_bundle() -> list[dict]:

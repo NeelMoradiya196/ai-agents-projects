@@ -31,3 +31,6 @@ id,type,question,expected_keywords,expected_source,notes
 30,answerable,Within how many days must an off-campus internship be reported to CnP?,5,Internship,UGAC website flowchart: within 5 working days of the offer letter
 31,answerable,How many credits is CS-304 and what is the course called?,3;Automata,Course CS-304,UGAC website course catalogue
 32,answerable,When was the Academic Orientation for the 2026 batch held?,6 August,Event: Academic Orientation,UGAC website events feed
+33,answerable,What to do after getting 6 month intern,adcourses,Internship,Phrasing test from a real phone session: 'intern' (not 'internship'); must give the 6-month path (NOC from Academic Office)
+34,answerable,What to do after getting intership,CnP,Internship,Typo test from a real phone session ('intership')
+35,answerable,bonafied certificate for pasport,Student Services,Bonafide,Typo test: two misspellings

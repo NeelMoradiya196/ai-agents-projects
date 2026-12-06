@@ -8,6 +8,7 @@ easy to explain: passages that share more (and rarer) words with the
 question score higher.
 """
 
+import difflib
 import json
 import os
 import re
@@ -22,6 +23,7 @@ DOCS_DIR = os.path.join(HERE, "Docs")
 WEB_CACHE = os.path.join(HERE, "web_cache", "ugac.json")   # made by crawl_site.py
 
 CHUNK_SIZE = 1000      # characters per passage
+WEB_WHOLE_LIMIT = 4000 # web pages up to this size are kept as one passage
 CHUNK_OVERLAP = 200    # characters shared between neighbouring passages,
                        # so a sentence cut at a boundary still appears whole once
 
@@ -49,10 +51,36 @@ def normalise(text: str) -> str:
     return re.sub(r"[ \t]+", " ", text)
 
 
+WORD = r"[a-z0-9]+(?:\.[0-9]+)?"
+SUFFIXES = ("ships", "ship", "ings", "ing", "ed", "s")
+
+
+def stem(word: str) -> str:
+    """Very light stemming so word forms match:
+    internship/internships/intern -> intern, getting -> get, months -> month,
+    required/require -> requir. Numbers and short words are left alone."""
+    if len(word) <= 4 or not word.isalpha():
+        return word
+    for suf in SUFFIXES:
+        if word.endswith(suf) and len(word) - len(suf) >= 3:
+            if suf == "s" and word.endswith(("ss", "us", "is")):
+                continue
+            word = word[: -len(suf)]
+            if suf in ("ing", "ed") and len(word) >= 4 and word[-1] == word[-2] and word[-1] not in "lsz":
+                word = word[:-1]                      # getting -> gett -> get
+            break
+    if len(word) > 4 and word.endswith("e"):
+        word = word[:-1]                              # course/courses -> cours
+    return word
+
+
+def raw_words(text: str) -> list[str]:
+    return re.findall(WORD, normalise(text).lower())
+
+
 def tokenize(text: str) -> list[str]:
-    """Lower-case words and numbers, minus stopwords. '7.0' stays one token."""
-    words = re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", normalise(text).lower())
-    return [w for w in words if w not in STOPWORDS]
+    """Lower-case, stemmed words and numbers, minus stopwords. '7.0' stays one token."""
+    return [stem(w) for w in raw_words(text) if w not in STOPWORDS]
 
 
 def split_text(text: str) -> list[str]:
@@ -96,7 +124,10 @@ def load_web_chunks(cache_file: str = WEB_CACHE) -> tuple[list[Chunk], str]:
         data = json.load(f)
     chunks = []
     for d in data.get("documents", []):
-        for piece in split_text(normalise(d["text"])):
+        text = normalise(d["text"]).strip()
+        # Keep small pages whole: a flowchart split in two loses which steps belong to which choice
+        pieces = [text] if len(text) <= WEB_WHOLE_LIMIT else split_text(text)
+        for piece in pieces:
             chunks.append(Chunk(piece, d["title"], 0, d["url"]))
     return chunks, data.get("fetched_at", "")
 
@@ -115,11 +146,28 @@ class Retriever:
             raise RuntimeError(f"No PDFs in {docs_dir} and no web cache. Add PDFs or run crawl_site.py.")
         # The file name is indexed too: some documents (e.g. SCEE.pdf) never
         # mention their own title inside the text.
-        self.bm25 = BM25Okapi([tokenize(title_words(c.source) + " " + c.text) for c in self.chunks])
+        texts = [title_words(c.source) + " " + c.text for c in self.chunks]
+        self.bm25 = BM25Okapi([tokenize(t) for t in texts])
+        # every word as written, used to correct typos in questions ("intership" -> "internship")
+        self.vocab = sorted({w for t in texts for w in raw_words(t) if w.isalpha() and len(w) >= 4})
+        self._vocab_set = set(self.vocab)
+
+    def query_tokens(self, question: str) -> list[str]:
+        """Tokens for a question, with unknown words of 5+ letters swapped for the closest known word."""
+        tokens = []
+        for w in raw_words(question):
+            if w in STOPWORDS:
+                continue
+            if w.isalpha() and len(w) >= 5 and w not in self._vocab_set:
+                match = difflib.get_close_matches(w, self.vocab, n=1, cutoff=0.85)
+                if match:
+                    w = match[0]
+            tokens.append(stem(w))
+        return tokens
 
     def search(self, question: str, top_k: int = 5) -> list[tuple[Chunk, float]]:
         """Return up to top_k (chunk, score) pairs. Score 0 means no shared words."""
-        scores = self.bm25.get_scores(tokenize(question))
+        scores = self.bm25.get_scores(self.query_tokens(question))
         ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
         return [(self.chunks[i], float(scores[i])) for i in ranked[:top_k] if scores[i] > 0]
 

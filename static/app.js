@@ -63,7 +63,8 @@
 
   // Turn the AI's plain text into safe DOM: paragraphs, "- " bullet lists, **bold**, and [n] citation buttons.
   // alias maps a passage number to the number of the source it is shown under (duplicates merged).
-  var BULLET = /^\s*([-*•]|\d+\.)\s+/;
+  var BULLET = /^\s*([-*•]|\d+[.)])\s+/;
+  var NUMBERED = /^\s*\d+[.)]\s+/;
   function renderAnswer(text, id, alias) {
     var box = el("div", "answer");
     text.split(/\n{2,}/).forEach(function (block) {
@@ -72,7 +73,9 @@
         if (!line.trim()) return;
         if (BULLET.test(line)) {
           para = null;
-          if (!list) { list = el("ul"); box.appendChild(list); }
+          var tag = NUMBERED.test(line) ? "OL" : "UL";
+          if (!list || list.tagName !== tag) { list = el(tag.toLowerCase()); box.appendChild(list); }
+          if (/^\s{2,}/.test(line)) list.classList.add("sub");
           var li = el("li");
           appendInline(li, line.replace(BULLET, ""), id, alias);
           list.appendChild(li);
@@ -92,9 +95,11 @@
       return g.split(/\s*,\s*/).map(function (n) { return "[" + n + "]"; }).join("");
     }).replace(/\]\s*,\s*\[/g, "][");
     var lastCite = null;
-    var parts = line.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[\d+\])/g);
+    var parts = line.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[\d+\])/g);
     parts.forEach(function (part) {
       if (!part) return;
+      var code = part.match(/^`([^`]+)`$/);
+      if (code) { parent.appendChild(el("code", null, code[1])); lastCite = null; return; }
       var bold = part.match(/^\*\*([^*]+)\*\*$/);
       var ital = !bold && part.match(/^\*([^*]+)\*$/);
       var cite = part.match(/^\[(\d+)\]$/);

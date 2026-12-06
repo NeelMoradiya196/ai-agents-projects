@@ -51,7 +51,7 @@ documents** and is honest about what it doesn't know.
 |---|---|---|
 | Text extraction | `retriever.py` (pypdf) | All 11 PDFs have selectable text, so no OCR needed |
 | Website | `crawl_site.py` → `web_cache/ugac.json` | Downloaded once, searched offline; see section 5 |
-| Search | `retriever.py` (BM25) | Free, offline, fast and explainable: shared rare words score higher |
+| Search | `retriever.py` (BM25) | Free, offline, fast and explainable: shared rare words score higher. Light stemming (internship = intern) and typo correction ("intership" → "internship") |
 | Answering | `agent.py` (Gemini, Groq as a backup) | Free tier; temperature 0.1 for consistent answers |
 | Web server | `app.py` (Flask) | Two small JSON endpoints: `/api/ask`, `/api/health` |
 | Interface | `static/` (HTML, CSS, JS, no frameworks) | Light + dark mode, glass bars, works on phones |
@@ -59,8 +59,9 @@ documents** and is honest about what it doesn't know.
 
 ## 3. How it was measured
 
-32 test questions in [`tests/questions.csv`](tests/questions.csv):
-**27 answerable** (22 from the PDFs, 5 from the website) and **5 unanswerable** (WiFi password,
+35 test questions in [`tests/questions.csv`](tests/questions.csv):
+**30 answerable** (22 from the PDFs, 5 from the website, 3 informal or misspelled phrasings taken
+from a real phone session) and **5 unanswerable** (WiFi password,
 placement package, another college's fees…), which the agent must refuse.
 
 Auto-check rule: an answerable question passes if the answer contains every expected keyword
@@ -72,9 +73,10 @@ first pass, so every answer is also read by hand (`manual_verdict` column in `te
 | v1 | first version | 17 / 18 | 19 / 22 | 5 / 5 | **24 / 27** |
 | v2 | index file names + accept `[2, 5]` citations | 18 / 18 | 20 / 22 | 5 / 5 | **25 / 27** |
 | v3 | + UGAC website, 5 new website questions | 23 / 23 | 26 / 27 | 5 / 5 | **31 / 32** |
+| v4 | stemming, typo correction, flowchart paths kept whole; 3 phrasing tests | 26 / 26 | 29 / 30 | 5 / 5 | **34 / 35** |
 
 Full outputs: [`results_v1.csv`](tests/results_v1.csv), [`results_v2.csv`](tests/results_v2.csv),
-[`results.csv`](tests/results.csv) (v3). AI answers vary slightly between runs. The attendance
+[`results_v3.csv`](tests/results_v3.csv), [`results.csv`](tests/results.csv) (v4). AI answers vary slightly between runs. The attendance
 question (Q1) passed in v3 because the agent reported both documents' numbers, but it has failed
 in earlier runs, so treat it as borderline.
 
@@ -100,6 +102,13 @@ in earlier runs, so treat it as borderline.
    failed online. Gemini's free tier checks the **server's** location, not the user's, and the
    first Render region wasn't supported. **Fix:** redeploy in a US region. The page now explains
    this error instead of showing "something went wrong".
+7. **Real users don't type like test questions.** On a phone, *"What to do after getting 6 month
+   intern"* and *"…getting intership"* were both refused. Three causes: exact-word search ("intern"
+   ≠ "internship", and the typo matched nothing); the internship flowchart was cut into two passages,
+   so the 6-month steps arrived without their context; and the flowchart text had lost which steps
+   follow which choice. **Fixes:** light stemming, typo correction against the documents' own
+   vocabulary, small web pages kept whole, and flowcharts written out path by path ("If you choose:
+   6 Months > Onsite: 1. … 10. …"). Both phone questions are now in the test set and pass.
 
 We did **not** tune the code to pass the remaining two tests, because that would only make the
 score look better without making the agent better.
