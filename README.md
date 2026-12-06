@@ -1,3 +1,5 @@
+<p align="center"><img src="static/logo.svg" alt="Sawal Jawab logo" width="104"></p>
+
 # Sawal Jawab — a campus FAQ agent that says "I don't know"
 
 ### 🔗 Live demo: **<https://sawal-jawab-rzn7.onrender.com>**
