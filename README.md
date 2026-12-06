@@ -124,6 +124,10 @@ python run_tests.py --retrieval-only # search step only, free and instant
 
 ## 7. The interface
 
+- **"Blue hour" palette.** Colours were sampled from our mood-board photos of dark rooms lit only by
+  blue twilight through a window: navy shadows `#0f1529`, cobalt `#1b429b` and window-glow blue `#4d7bd2`.
+  The background has a soft light shaft through vertical blinds, drawn in pure CSS. Every text colour
+  passes WCAG AA contrast (4.5:1 or more) in both themes.
 - **Light and dark mode.** It follows the device setting, and the moon/sun button overrides it (remembered).
 - **Glass only where it belongs.** The top bar and the message box are frosted glass that floats over
   a soft colour backdrop. Answers sit on solid cards so text stays sharp (Apple's Liquid Glass rule:

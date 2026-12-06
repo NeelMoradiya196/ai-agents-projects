@@ -23,7 +23,7 @@
     var t = root.dataset.theme;
     var light = document.getElementById("tcLight"), dark = document.getElementById("tcDark");
     if (!t || !light || !dark) return;
-    var bg = t === "dark" ? "#0d0b14" : "#f5f3fb";
+    var bg = t === "dark" ? "#070a16" : "#edf1f9";
     light.content = bg; dark.content = bg;
   }
   function updateThemeButton() {
