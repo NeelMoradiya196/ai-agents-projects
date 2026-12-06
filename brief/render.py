@@ -2,26 +2,12 @@
 from __future__ import annotations
 
 from html import escape
+from pathlib import Path
 
-CSS = """
-body{font:16px/1.6 Georgia,"Iowan Old Style","Noto Serif",serif;color:#1d1b18;background:#fbfaf7;margin:0}
-.brief{max-width:760px;margin:0 auto;padding:40px 28px 60px}
-.brief h1{font-size:2rem;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
-.brief .meta{font:13px/1.4 system-ui,sans-serif;color:#6b665c;margin-bottom:22px}
-.brief .lead{font-size:1.12rem;border-left:3px solid #8a5a2b;padding-left:14px}
-.brief h2{font:600 1.05rem/1.3 system-ui,sans-serif;margin:28px 0 6px;letter-spacing:.01em}
-.brief sup a{color:#8a5a2b;text-decoration:none;font:600 11px system-ui,sans-serif;padding:0 1px}
-.brief table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;margin:18px 0}
-.brief th,.brief td{border-bottom:1px solid #e5e0d6;padding:7px 8px;text-align:left}
-.brief th{color:#6b665c;font-weight:600}
-.brief td.v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
-.brief ol.src{font:13px/1.5 system-ui,sans-serif;color:#3b3833;padding-left:22px}
-.brief ol.src a{color:#1d1b18}
-.brief .gaps li{color:#5b564c}
-.brief .audit{font:12.5px/1.5 system-ui,sans-serif;color:#6b665c;border-top:1px solid #e5e0d6;margin-top:28px;padding-top:12px}
-.brief .warn{background:#f6efe2;border-radius:10px;padding:12px 14px;font:14px/1.5 system-ui,sans-serif}
-@media print{body{background:#fff}.brief{padding:0}}
-"""
+_STATIC = Path(__file__).resolve().parent.parent / "static"
+CSS = (_STATIC / "brief.css").read_text(encoding="utf-8")
+FONTS = ("<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600"
+         "&family=Schibsted+Grotesk:wght@400;500;600&display=swap'>")
 
 
 def _refs(refs: list[int]) -> str:
@@ -61,4 +47,5 @@ def to_html(b: dict, standalone: bool = False) -> str:
     if not standalone:
         return inner
     return (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>{escape(b.get('title', 'Brief'))}</title><style>{CSS}</style></head><body>{inner}</body></html>")
+            f"<title>{escape(b.get('title', 'Brief'))}</title>{FONTS}<style>body{{margin:0;padding:24px 12px;background:#eef0f3}}"
+            f"@media print{{body{{background:#fff;padding:0}}}}{CSS}</style></head><body>{inner}</body></html>")

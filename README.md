@@ -7,6 +7,11 @@ statistics, **OpenAlex** research papers, and any links you add), writes a one-p
 **checks every number against the passage it cites**. Claims that don't match are removed and listed,
 so the brief says less rather than something wrong.
 
+**Live demo: [research-brief-yz3o.onrender.com](https://research-brief-yz3o.onrender.com)**. Type any topic; a brief takes
+10–30 seconds. It runs on Render's free plan, so the first visit after a quiet spell takes about a minute to wake up.
+
+![Sourced home page: a topic box beside an example of a claim being checked against its source](docs/home.png)
+
 ![A brief on renewable energy in Germany, with key figures, numbered citations and sources](docs/screenshot.png)
 
 | 25-topic evaluation ([`tests/topics.csv`](tests/topics.csv)) | Result |
@@ -108,8 +113,9 @@ b = make_brief("Coffee production in Brazil", urls=["https://example.org/a-repor
 print(to_markdown(b))
 ```
 
-**Deploy (Render, free):** New + → Blueprint → choose this repository (`render.yaml`) → add
-`GEMINI_API_KEY` (and optionally `TAVILY_API_KEY`). Pick a US region.
+**Deploy (Render, free):** the live demo runs from this repository. New + → Blueprint → choose this
+repository (`render.yaml`) → add `GEMINI_API_KEY` (and optionally `TAVILY_API_KEY`). Pick a US region:
+Gemini's free tier rejects some server locations. Pushing to `main` redeploys automatically.
 
 ## Limitations
 
