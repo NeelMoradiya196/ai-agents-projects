@@ -19,7 +19,15 @@
   function currentTheme() {
     return root.dataset.theme || (systemDark.matches ? "dark" : "light");
   }
+  function syncThemeColor() {
+    var t = root.dataset.theme;
+    var light = document.getElementById("tcLight"), dark = document.getElementById("tcDark");
+    if (!t || !light || !dark) return;
+    var bg = t === "dark" ? "#0d0b14" : "#f5f3fb";
+    light.content = bg; dark.content = bg;
+  }
   function updateThemeButton() {
+    syncThemeColor();
     var next = currentTheme() === "dark" ? "light" : "dark";
     themeBtn.setAttribute("aria-label", "Switch to " + next + " mode");
     themeBtn.title = "Switch to " + next + " mode";
@@ -139,7 +147,7 @@
     if (data.refused) {
       var label = el("div", "refuse-label");
       label.appendChild(svg('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>'));
-      label.appendChild(el("span", null, "Not in the documents"));
+      label.appendChild(el("span", null, "Not in the Documents"));
       m.appendChild(label);
       m.appendChild(el("p", null, "I couldn't find this in the campus documents, so I won't guess. Try rephrasing, or ask the relevant office."));
       return chat.appendChild(m);
@@ -172,7 +180,7 @@
     var m = el("div", "msg error");
     m.setAttribute("role", "alert");
     m.appendChild(el("p", null, message));
-    var b = el("button", "retry", "Try again");
+    var b = el("button", "retry", "Try Again");
     b.type = "button";
     b.addEventListener("click", function () { m.remove(); ask(question, true); });
     m.appendChild(b);
@@ -182,7 +190,7 @@
   /* ---------- asking ---------- */
   function setBusy(state) {
     busy = state;
-    sendBtn.disabled = state || !input.value.trim();
+    sendBtn.disabled = state;
     form.setAttribute("aria-busy", state ? "true" : "false");
   }
 
@@ -237,7 +245,6 @@
   function autoGrow() {
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 160) + "px";
-    sendBtn.disabled = busy || !input.value.trim();
   }
   input.addEventListener("input", autoGrow);
 

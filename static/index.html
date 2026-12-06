@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f3fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0d0b14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f3fb" media="(prefers-color-scheme: light)" id="tcLight">
+  <meta name="theme-color" content="#0d0b14" media="(prefers-color-scheme: dark)" id="tcDark">
   <meta name="description" content="Sawal Jawab answers campus questions only from official documents, with sources.">
   <title>Sawal Jawab · Campus FAQ</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236a3ddb'/%3E%3Cpath d='M9 10h14v9h-7l-4 3.5V19H9z' fill='white'/%3E%3C/svg%3E">
@@ -21,13 +21,14 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+  <a class="skip" href="#q">Skip to question box</a>
   <div class="backdrop" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
 
   <header class="bar glass">
     <div class="brand">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M9 10h14v9h-7l-4 3.5V19H9z"/></svg>
       <div>
-        <h1>Sawal Jawab</h1>
+        <h1 translate="no">Sawal Jawab</h1>
         <p class="tagline" id="docCount">Answers only from campus documents</p>
       </div>
     </div>
@@ -39,7 +40,7 @@
 
   <main id="chat" class="chat" aria-live="polite" aria-relevant="additions">
     <section class="empty" id="empty">
-      <h2>Ask about your campus</h2>
+      <h2>Ask About Your Campus</h2>
       <p>Every answer comes from the institute's own documents, with the file and page it came from. If the documents don't say, it tells you.</p>
       <div class="chips">
         <button class="chip" type="button">What is the minimum attendance required?</button>
@@ -53,8 +54,8 @@
   <div class="dock">
     <form class="composer glass" id="form" autocomplete="off">
       <label for="q" class="sr-only">Your question</label>
-      <textarea id="q" rows="1" maxlength="500" placeholder="Ask a question…" enterkeyhint="send"></textarea>
-      <button class="send" id="send" type="submit" aria-label="Send question" disabled>
+      <textarea id="q" name="question" rows="1" maxlength="500" placeholder="Ask a question…" enterkeyhint="send"></textarea>
+      <button class="send" id="send" type="submit" aria-label="Send question">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
       </button>
     </form>
