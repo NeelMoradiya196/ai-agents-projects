@@ -7,6 +7,12 @@ duplicates aside, masks personal data, finds the themes customers talk about, me
 per theme, flags urgent and suspicious reviews, writes an executive summary whose numbers are
 checked, and drafts polite replies that a person edits and approves. **Nothing is posted automatically.**
 
+**Live demo: [review-sifter.onrender.com](https://review-sifter.onrender.com)**. Click *Use the sample* to see it on 101 messy
+reviews, or upload your own export. It runs on Render's free plan, so the first visit after a quiet spell takes
+about a minute to wake up.
+
+![Review Sifter home page: an example review with its topic, sentiment and language picked out](docs/home.png)
+
 ![Review Sifter results: summary, sentiment, themes](docs/screenshot.png)
 
 | On the labelled test set (101 messy reviews) | AI pipeline | Offline (no key) |
@@ -113,8 +119,9 @@ report = analyse_file(open("my_reviews.csv", "rb").read(), "my_reviews.csv", bus
 print(report["summary"]); open("summary.xlsx", "wb").write(to_excel(report))
 ```
 
-**Deploy (Render, free):** New + → Blueprint → choose this repository (`render.yaml` has every
-setting) → add `GEMINI_API_KEY`. Pick a US region.
+**Deploy (Render, free):** the live demo runs from this repository. New + → Blueprint → choose this
+repository (`render.yaml` has every setting) → add `GEMINI_API_KEY`. Pick a US region: Gemini's free tier
+rejects some server locations. Pushing to `main` redeploys automatically.
 
 ## Limitations
 

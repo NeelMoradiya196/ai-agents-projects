@@ -5,33 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Review Sifter: customer reviews into themes and replies</title>
 <meta name="description" content="Upload customer reviews in any language and get themes, sentiment, urgent issues and reply drafts for a person to approve.">
+<meta name="theme-color" content="#16181d">
 <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="/static/logo.svg" alt="" width="30" height="30"><span>Review Sifter</span></div>
-  <span id="aiBadge" class="badge" title="Whether AI analysis is available on this server">checking…</span>
+  <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28"><span>Review Sifter</span></a>
+  <nav class="topnav">
+    <span id="aiBadge" class="badge" title="Whether AI analysis is available on this server">checking…</span>
+    <a class="ghlink" href="https://github.com/NeelMoradiya196/review-summariser" target="_blank" rel="noopener noreferrer">Source code</a>
+  </nav>
 </header>
 
 <main>
-  <section class="intro">
-    <h1>Turn a pile of reviews into what to fix, what to keep and what to reply.</h1>
-    <p>Any language, any export (Google, TripAdvisor, Zomato, Amazon, app stores, a spreadsheet). Spam and
-      duplicates are set aside, personal data is masked before the AI sees it, and reply drafts wait for your approval.</p>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Read every review without reading every review.</h1>
+      <p class="sub">Upload an export from Google, TripAdvisor, Zomato, Amazon or an app store, in any language.
+        Review Sifter groups reviews by topic, flags the urgent ones and drafts replies for you to approve.</p>
+      <ul class="facts">
+        <li>Emails and phone numbers are masked before the AI sees them</li>
+        <li>Spam and duplicates are set aside, not counted</li>
+        <li>Nothing is posted for you</li>
+      </ul>
+    </div>
+    <figure class="specimen" aria-label="Example of one review after analysis">
+      <figcaption>One review, sifted</figcaption>
+      <blockquote>
+        <span class="stars" aria-label="2 out of 5 stars">★★<span class="off">★★★</span></span>
+        “Room was nice but <mark>wifi bilkul kaam nahi kar raha tha</mark>, had to use my hotspot for every call.”
+      </blockquote>
+      <dl>
+        <div><dt>Topic</dt><dd>Wi-Fi and internet</dd></div>
+        <div><dt>Sentiment</dt><dd><i class="dot s-negative"></i>Negative</dd></div>
+        <div><dt>Language</dt><dd>Hinglish</dd></div>
+        <div><dt>Reply</dt><dd>Draft ready, no promises made</dd></div>
+      </dl>
+    </figure>
   </section>
 
-  <section class="card" id="inputCard" aria-label="Reviews to analyse">
-    <div class="tabs" role="tablist">
+  <section class="card" id="inputCard" aria-labelledby="inputTitle">
+    <h2 id="inputTitle">Your reviews</h2>
+    <div class="tabs" role="tablist" aria-label="How to add reviews">
       <button role="tab" aria-selected="true" data-tab="file">Upload a file</button>
-      <button role="tab" aria-selected="false" data-tab="paste">Paste reviews</button>
-      <button role="tab" aria-selected="false" data-tab="sample">Try the sample</button>
+      <button role="tab" aria-selected="false" data-tab="paste">Paste text</button>
+      <button role="tab" aria-selected="false" data-tab="sample">Use the sample</button>
     </div>
     <div class="tabpanel" data-panel="file">
       <label class="drop" id="drop">
         <input type="file" id="file" accept=".csv,.tsv,.xlsx,.xls,.json,.jsonl,.txt">
         <strong id="fileName">Choose a file or drop it here</strong>
-        <span>CSV, Excel, JSON or text · up to 2,000 reviews · columns are detected automatically</span>
+        <span>CSV, Excel, JSON or text · up to <span id="maxRev">1,500</span> reviews · columns are detected for you</span>
       </label>
     </div>
     <div class="tabpanel" data-panel="paste" hidden>
@@ -39,15 +67,15 @@
       <textarea id="paste" rows="8" placeholder="Paste reviews here, with a blank line between reviews…"></textarea>
     </div>
     <div class="tabpanel" data-panel="sample" hidden>
-      <p class="muted">101 reviews of a fictional mountain hotel, written to be messy: Hindi, Hinglish, Spanish and French,
+      <p class="muted samplenote">101 reviews of a fictional mountain hotel, written to be messy: Hindi, Hinglish, Spanish and French,
         sarcasm, emoji, spam, duplicates, personal data and a prompt-injection attempt.</p>
     </div>
     <details class="settings">
       <summary>Reply settings</summary>
       <div class="grid">
-        <label>Business name<input id="business" maxlength="80" placeholder="e.g. Pine Ridge Retreat"></label>
-        <label>Sign replies as<input id="signature" maxlength="80" placeholder="e.g. Asha, Guest Relations"></label>
-        <label>Contact for unhappy customers<input id="contact" maxlength="120" placeholder="e.g. care@yourhotel.com"></label>
+        <label>Business name<input id="business" maxlength="80" placeholder="e.g. Pine Ridge Retreat" autocomplete="organization"></label>
+        <label>Sign replies as<input id="signature" maxlength="80" placeholder="e.g. Asha, Guest Relations" autocomplete="off"></label>
+        <label>Contact for unhappy customers<input id="contact" maxlength="120" placeholder="e.g. care@yourhotel.com" autocomplete="off"></label>
         <label>Draft replies for
           <select id="scope"><option value="negative">negative and mixed reviews</option><option value="all">all reviews</option></select>
         </label>
@@ -84,7 +112,7 @@
 
     <section class="card">
       <h2>Themes</h2>
-      <p class="muted small">Grouped by what the review is about. Counts and quotes come from the reviews themselves.</p>
+      <p class="muted small">Grouped by what each review is about. Counts and quotes come straight from the reviews.</p>
       <ol class="themes" id="themes"></ol>
     </section>
 
@@ -118,7 +146,7 @@
   </div>
 </main>
 
-<footer class="foot">Review Sifter · open source · AI drafts are suggestions; a person approves every reply.</footer>
+<footer class="foot">Review Sifter is open source. AI drafts are suggestions, and a person approves every reply.</footer>
 <script src="/static/app.js"></script>
 </body>
 </html>

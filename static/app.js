@@ -10,6 +10,7 @@ fetch("/api/health").then((r) => r.json()).then((h) => {
   b.textContent = h.ai ? "AI analysis on" : "Offline mode";
   b.classList.toggle("off", !h.ai);
   b.title = h.ai ? `Model: ${h.model}` : "No AI key on this server: offline methods are used";
+  if (h.max_reviews) $("#maxRev").textContent = Number(h.max_reviews).toLocaleString("en-IN");
 }).catch(() => { $("#aiBadge").textContent = "server offline"; });
 
 // ---- input ----
