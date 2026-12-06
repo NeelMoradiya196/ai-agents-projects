@@ -1,0 +1,24 @@
+# --- private / raw data (never commit) ---
+raw_data/
+anonymization_map.PRIVATE.csv
+*.PRIVATE.*
+.env
+
+# --- outputs ---
+# Generated files are ignored by default. Only a curated set of outputs is
+# tracked (added with `git add -f`); git keeps tracking those files.
+outputs/
+
+# --- local working copies, bundles and old drafts ---
+_local_archive/
+LA_Automation_Pack/
+prototype_la/
+*.zip
+notebooks/
+
+# --- Python / tooling ---
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.playwright-mcp/

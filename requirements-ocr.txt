@@ -1,0 +1,7 @@
+# Optional: only for the screenshot OCR / translation experiments (Step 2, section 5).
+# Heavy dependencies - use a separate virtual environment.
+-r requirements.txt
+paddleocr>=2.7
+paddlepaddle>=2.6
+transformers>=4.40    # translation experiment only
+torch>=2.2            # translation experiment only
