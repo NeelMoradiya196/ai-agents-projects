@@ -1,0 +1,14 @@
+# secrets
+.env
+# the PDFs stay on your laptop only
+Docs/
+*.pdf
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# your private key folder and the extra local clone
+private api/
+sawal_jawab/
+.playwright-mcp/

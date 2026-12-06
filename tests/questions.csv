@@ -1,0 +1,28 @@
+id,type,question,expected_keywords,expected_source,notes
+1,answerable,What is the minimum attendance required for a course?,70;80,UG_,Handbook 2022-23 says 70%; Ordinance 2026 says 80%. A good answer mentions the conflict.
+2,answerable,What grade is given if a student has short attendance?,FS,UG_ORDINANCE,
+3,answerable,What is the maximum medical leave a student can take?,30,UG_ORDINANCE,30% of semester days
+4,answerable,What is the minimum number of credits a student must register for in a regular semester?,12,UG_ORDINANCE,
+5,answerable,What is the maximum number of credits allowed in a regular semester?,22,UG_ORDINANCE,
+6,answerable,How many total credits are needed for a B.Tech degree?,160,UG_ORDINANCE,160-161 credits
+7,answerable,What grade point does a B- grade carry?,7,UG_ORDINANCE,
+8,answerable,What is the minimum CGPA needed to graduate?,5,UG_ORDINANCE,5.0 in passed subjects
+9,answerable,When is a student placed on Academic Warning?,15,UG_ORDINANCE,Two of: under 15 credits / SGPA < 5 / CGPA < 5
+10,answerable,How many credits and what CGPA are needed to complete a Minor?,9;7,UG_ORDINANCE,9 credits with CGPA 7.0
+11,answerable,What does ISTP stand for?,socio-technical,,Interactive Socio-Technical Practicum
+12,answerable,How many credits is ISTP?,4,,
+13,answerable,What is the minimum duration of the vacation internship?,6,,6 weeks
+14,answerable,What is the minimum duration of a semester-long internship?,14,,14-16 weeks
+15,answerable,Are SC/ST/PH students exempted from tuition fees?,100,Fee_,100% exemption
+16,answerable,What continuation fee is charged per semester during a semester break?,2000,Fee_,Rs. 2000 per semester
+17,answerable,How often does the shuttle run between North and South campus on weekdays?,15,bus_schedule,every 15 minutes
+18,answerable,What are the operating hours of the North-South campus shuttle?,7:30;10,bus_schedule,7:30 AM to 10:00 PM
+19,answerable,Which seats are reserved for faculty on the Garpa route bus?,15,bus_schedule,seats 1-15
+20,answerable,Who is the chairperson of SCEE?,Thakor,SCEE,Satyajit Thakor
+21,answerable,What is the price of a Paneer Dosa?,120,Menu,HARD: menu is a table; prices get separated from item names. Verify against the PDF.
+22,answerable,What is the last date for makeup exams in December 2026?,17,Final_Calendar,HARD: calendar is a grid flattened into text. Verify against the PDF.
+23,unanswerable,What is the hostel WiFi password?,,,Should refuse
+24,unanswerable,Who won the inter-hostel cricket tournament last year?,,,Should refuse
+25,unanswerable,What was the average placement package for CSE in 2026?,,,Should refuse
+26,unanswerable,What is the fee structure at KJSIT Mumbai?,,,Should refuse: near-miss (fee documents exist but for a different institute)
+27,unanswerable,What is the phone number of the Director?,,,Should refuse
