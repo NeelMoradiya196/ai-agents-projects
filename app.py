@@ -90,6 +90,10 @@ def ask():
         text = str(exc)
         if "429" in text or "quota" in text.lower() or "RESOURCE_EXHAUSTED" in text:
             return jsonify(error="The AI service's free-tier limit was reached. Wait a minute and try again."), 503
+        if "location is not supported" in text.lower():
+            # Gemini's free tier judges location by the SERVER's region, not the visitor's
+            return jsonify(error="The AI service isn't available from this server's region. "
+                                 "The site owner needs to switch AI provider or server region."), 503
         if "API_KEY" in text or "missing" in text.lower():
             return jsonify(error="The server isn't set up with an AI key yet."), 503
         return jsonify(error="Something went wrong while answering. Try again in a moment."), 502
