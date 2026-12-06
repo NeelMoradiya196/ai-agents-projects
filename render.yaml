@@ -1,0 +1,22 @@
+# Render Blueprint: Render reads this file and sets up the web service.
+# The Gemini key is NOT stored here - Render asks you for it during setup.
+services:
+  - type: web
+    name: sawal-jawab
+    runtime: python
+    plan: free
+    # The PDFs are not in the repo, so the live site answers from the UGAC website,
+    # which is downloaded fresh on every deploy.
+    buildCommand: pip install -r requirements.txt && python crawl_site.py
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false        # Render prompts for this secret; it never goes into git

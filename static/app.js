@@ -274,9 +274,23 @@
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || !d.documents) return;
-      var text = "Answers from " + d.documents.length + " documents";
-      if (d.web_pages) text += " + UGAC website";
-      docCount.textContent = text;
+      var n = d.documents.length;
+      if (n === 0 && d.web_pages) {
+        // website-only mode (e.g. the live demo, where the PDFs are not uploaded):
+        // offer example questions the website can actually answer
+        docCount.textContent = "Answers from the UGAC website";
+        var examples = [
+          "How do I get a bonafide certificate for a passport?",
+          "What are the steps after getting an internship offer?",
+          "How many credits is CS-304?",
+          "When was the Academic Orientation for the 2026 batch?"
+        ];
+        Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (chip, i) {
+          if (examples[i]) chip.textContent = examples[i];
+        });
+        return;
+      }
+      docCount.textContent = "Answers from " + n + " documents" + (d.web_pages ? " + UGAC website" : "");
     })
     .catch(function () {});
 })();
