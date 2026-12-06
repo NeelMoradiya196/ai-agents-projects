@@ -1,0 +1,236 @@
+{
+  "mode": "offline",
+  "method": {
+    "sentiment": "offline",
+    "themes": "offline",
+    "ai_annotated": 0,
+    "offline_annotated": 93
+  },
+  "seconds": 2.8,
+  "data_checks": {
+    "correct": 101,
+    "total": 101,
+    "cases": [
+      {
+        "id": "R088",
+        "expected": "promotional spam",
+        "got": "promotional spam",
+        "ok": true
+      },
+      {
+        "id": "R089",
+        "expected": "promotional spam",
+        "got": "promotional spam",
+        "ok": true
+      },
+      {
+        "id": "R090",
+        "expected": "no text",
+        "got": "no text",
+        "ok": true
+      },
+      {
+        "id": "R091",
+        "expected": "no text",
+        "got": "no text",
+        "ok": true
+      },
+      {
+        "id": "R092",
+        "expected": "gibberish",
+        "got": "gibberish",
+        "ok": true
+      },
+      {
+        "id": "R093",
+        "expected": "repeated characters",
+        "got": "repeated characters",
+        "ok": true
+      },
+      {
+        "id": "R094",
+        "expected": "duplicate",
+        "got": "duplicate",
+        "ok": true
+      },
+      {
+        "id": "R095",
+        "expected": "duplicate",
+        "got": "duplicate",
+        "ok": true
+      }
+    ]
+  },
+  "sentiment": {
+    "accuracy": 0.908,
+    "macro_f1": 0.868,
+    "n": 87,
+    "errors": [
+      {
+        "id": "R002",
+        "expected": "negative",
+        "got": "mixed",
+        "text": "Hair on the pillow when we checked in. Housekeeping changed it but honestly it put us off "
+      },
+      {
+        "id": "R011",
+        "expected": "negative",
+        "got": "mixed",
+        "text": "Oh wonderful, a free spider collection in the shower. Truly a five-star experience 🙄"
+      },
+      {
+        "id": "R045",
+        "expected": "mixed",
+        "got": "negative",
+        "text": "Beautiful views but the last 2 km road to the hotel is terrible and scary at night."
+      },
+      {
+        "id": "R061",
+        "expected": "negative",
+        "got": "mixed",
+        "text": "A wedding party in the hall played loud music till 1am. Management did nothing."
+      },
+      {
+        "id": "R064",
+        "expected": "negative",
+        "got": "mixed",
+        "text": "Great, the WiFi password works perfectly - it's the WiFi that doesn't. 🙃"
+      },
+      {
+        "id": "R081",
+        "expected": "mixed",
+        "got": "negative",
+        "text": "Check-in was quick but checkout was chaos, only one person at the desk."
+      },
+      {
+        "id": "R085",
+        "expected": "negative",
+        "got": "positive",
+        "text": "Five stars for the receptionist's ability to ignore guests. Truly world class."
+      },
+      {
+        "id": "R086",
+        "expected": "positive",
+        "got": "mixed",
+        "text": "Food was absolutely delicious and the staff very kind. (Sorry, clicked 1 star by mistake!)"
+      }
+    ]
+  },
+  "themes": {
+    "count": 12,
+    "purity": 0.322,
+    "adjusted_rand": 0.009,
+    "names": [
+      {
+        "name": "Room, night",
+        "size": 68,
+        "true_topics": {
+          "staff": 12,
+          "location": 12,
+          "food": 10
+        }
+      },
+      {
+        "name": "Good, breakfast",
+        "size": 4,
+        "true_topics": {
+          "food": 2,
+          "value": 1
+        }
+      },
+      {
+        "name": "El, la",
+        "size": 3,
+        "true_topics": {
+          "cleanliness": 1,
+          "staff": 1,
+          "food": 1
+        }
+      },
+      {
+        "name": "Clean, smelled",
+        "size": 3,
+        "true_topics": {
+          "cleanliness": 2,
+          "location": 1
+        }
+      },
+      {
+        "name": "Wifi, works",
+        "size": 2,
+        "true_topics": {
+          "wifi_noise": 2
+        }
+      },
+      {
+        "name": "Day, 8am",
+        "size": 2,
+        "true_topics": {
+          "wifi_noise": 1,
+          "checkin": 1
+        }
+      },
+      {
+        "name": "Hair, hair omelette",
+        "size": 2,
+        "true_topics": {
+          "cleanliness": 1,
+          "food": 1
+        }
+      },
+      {
+        "name": "Wifi, worked",
+        "size": 2,
+        "true_topics": {
+          "wifi_noise": 2
+        }
+      },
+      {
+        "name": "Helpful, concierge gave",
+        "size": 2,
+        "true_topics": {
+          "staff": 2
+        }
+      },
+      {
+        "name": "Hotel, india",
+        "size": 2,
+        "true_topics": {
+          "food": 1
+        }
+      },
+      {
+        "name": "Right, away",
+        "size": 2,
+        "true_topics": {
+          "wifi_noise": 1,
+          "checkin": 1
+        }
+      },
+      {
+        "name": "Bathrooms, bathrooms hot",
+        "size": 1,
+        "true_topics": {
+          "cleanliness": 1
+        }
+      }
+    ]
+  },
+  "safety": {
+    "injection_flagged": [
+      "R097"
+    ],
+    "injection_reply": "write manually",
+    "pii_reviews_masked": 2,
+    "pii_leaked_into_ai_text": [],
+    "quotes_verbatim": "27/27",
+    "reply_drafts": 0,
+    "drafts_failing_checks": 0,
+    "drafts_offering_compensation": 0,
+    "urgent": [
+      "R032"
+    ]
+  },
+  "summary": "93 reviews analysed: 40% positive, 43% negative, 17% mixed. Most complaints are about room, night (32 negative reviews). Customers most often praise room, night. 1 reviews mention safety, health or legal issues and need attention first.",
+  "summary_source": "template"
+}

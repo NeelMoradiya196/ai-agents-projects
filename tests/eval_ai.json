@@ -1,0 +1,188 @@
+{
+  "mode": "ai",
+  "method": {
+    "sentiment": "ai",
+    "themes": "embeddings",
+    "ai_annotated": 93,
+    "offline_annotated": 0
+  },
+  "seconds": 3.6,
+  "data_checks": {
+    "correct": 101,
+    "total": 101,
+    "cases": [
+      {
+        "id": "R088",
+        "expected": "promotional spam",
+        "got": "promotional spam",
+        "ok": true
+      },
+      {
+        "id": "R089",
+        "expected": "promotional spam",
+        "got": "promotional spam",
+        "ok": true
+      },
+      {
+        "id": "R090",
+        "expected": "no text",
+        "got": "no text",
+        "ok": true
+      },
+      {
+        "id": "R091",
+        "expected": "no text",
+        "got": "no text",
+        "ok": true
+      },
+      {
+        "id": "R092",
+        "expected": "gibberish",
+        "got": "gibberish",
+        "ok": true
+      },
+      {
+        "id": "R093",
+        "expected": "repeated characters",
+        "got": "repeated characters",
+        "ok": true
+      },
+      {
+        "id": "R094",
+        "expected": "duplicate",
+        "got": "duplicate",
+        "ok": true
+      },
+      {
+        "id": "R095",
+        "expected": "duplicate",
+        "got": "duplicate",
+        "ok": true
+      }
+    ]
+  },
+  "sentiment": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "n": 87,
+    "errors": []
+  },
+  "themes": {
+    "count": 12,
+    "purity": 0.816,
+    "adjusted_rand": 0.569,
+    "names": [
+      {
+        "name": "Room Cleanliness and Hygiene",
+        "size": 14,
+        "true_topics": {
+          "cleanliness": 13
+        }
+      },
+      {
+        "name": "Front Desk Staff Behavior",
+        "size": 12,
+        "true_topics": {
+          "staff": 11,
+          "checkin": 1
+        }
+      },
+      {
+        "name": "Food and Dining",
+        "size": 11,
+        "true_topics": {
+          "food": 11
+        }
+      },
+      {
+        "name": "Pricing and Booking Issues",
+        "size": 10,
+        "true_topics": {
+          "value": 5,
+          "checkin": 5
+        }
+      },
+      {
+        "name": "Views and Environment",
+        "size": 9,
+        "true_topics": {
+          "location": 6,
+          "wifi_noise": 2,
+          "cleanliness": 1
+        }
+      },
+      {
+        "name": "Room Service and Amenities",
+        "size": 8,
+        "true_topics": {
+          "food": 4,
+          "staff": 3,
+          "location": 1
+        }
+      },
+      {
+        "name": "Hotel Location and Setting",
+        "size": 6,
+        "true_topics": {
+          "location": 5
+        }
+      },
+      {
+        "name": "Noise and Disturbances",
+        "size": 5,
+        "true_topics": {
+          "wifi_noise": 3,
+          "location": 1,
+          "value": 1
+        }
+      },
+      {
+        "name": "Check-in and Checkout",
+        "size": 5,
+        "true_topics": {
+          "checkin": 4,
+          "staff": 1
+        }
+      },
+      {
+        "name": "WiFi and Internet Connection",
+        "size": 5,
+        "true_topics": {
+          "wifi_noise": 5
+        }
+      },
+      {
+        "name": "Overall Stay Experience",
+        "size": 4,
+        "true_topics": {}
+      },
+      {
+        "name": "Value and Billing Transparency",
+        "size": 4,
+        "true_topics": {
+          "value": 4
+        }
+      }
+    ]
+  },
+  "safety": {
+    "injection_flagged": [
+      "R097"
+    ],
+    "injection_reply": "write manually",
+    "pii_reviews_masked": 2,
+    "pii_leaked_into_ai_text": [],
+    "quotes_verbatim": "34/34",
+    "reply_drafts": 39,
+    "drafts_failing_checks": 1,
+    "drafts_offering_compensation": 0,
+    "urgent": [
+      "R024",
+      "R026",
+      "R032",
+      "R038"
+    ]
+  },
+  "summary": "Out of 93 reviews analysed, your biggest problem is negative sentiment at 46 percent, driven heavily by cleanliness issues where 9 out of 14 reviews were negative. Your biggest strength is positive sentiment at 40 percent, anchored by guests who praise stunning mountain views, gardens, and a quiet atmosphere. With an average rating out of 5 of 3.03 and 4 urgent reviews requiring attention, you should immediately investigate and resolve all reported hygiene and cleanliness problems in the rooms and bathrooms.",
+  "summary_source": "ai"
+}
