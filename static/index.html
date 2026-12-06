@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sourced: one-page research briefs where every number links to its source</title>
+<meta name="description" content="Type a topic, get a one-page brief from Wikipedia, World Bank data, research papers and your own links. Every number is checked against its source.">
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/brief.css">
+<style>
+  :root { --ink:#1d1b18; --muted:#6b665c; --line:#e5e0d6; --accent:#8a5a2b; --card:#fff; --bg:#fbfaf7; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .top { display:flex; justify-content:space-between; align-items:center; padding:14px clamp(16px,4vw,40px);
+    border-bottom:1px solid var(--line); background:var(--card); }
+  .brand { display:flex; gap:10px; align-items:center; font:700 1.1rem Georgia, serif; }
+  .badge { font-size:.78rem; padding:4px 10px; border-radius:99px; background:#f2ebe1; color:var(--accent); font-weight:600; }
+  .wrap { max-width:760px; margin:0 auto; padding:34px 28px 10px; }
+  h1.hero { font:700 clamp(1.6rem,3.6vw,2.3rem)/1.15 Georgia, serif; margin:0 0 10px; letter-spacing:-.01em; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  form { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+  input, textarea { width:100%; box-sizing:border-box; font:inherit; font-size:1.05rem; padding:12px 14px; border:1px solid var(--line);
+    border-radius:10px; background:var(--bg); color:var(--ink); }
+  textarea { font-size:.92rem; resize:vertical; }
+  details { margin-top:12px; } summary { cursor:pointer; color:var(--muted); font-size:.9rem; }
+  .row { display:flex; gap:12px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+  button.go { background:var(--ink); color:#fff; border:0; border-radius:10px; padding:12px 22px; font:inherit; font-weight:650; cursor:pointer; min-height:44px; }
+  button.go:disabled { opacity:.5; cursor:progress; }
+  .ex { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+  .ex button { border:1px solid var(--line); background:transparent; border-radius:99px; padding:6px 12px; font:inherit; font-size:.85rem; cursor:pointer; color:var(--ink); }
+  .error { color:#b3261e; font-size:.95rem; }
+  .status { margin-top:16px; color:var(--muted); font-size:.95rem; }
+  .steps { list-style:none; padding:0; margin:8px 0 0; font-size:.9rem; }
+  .steps li { padding:2px 0; color:#b0aa9e; } .steps li.done { color:var(--ink); } .steps li.now { color:var(--accent); font-weight:600; }
+  .steps li.done::before { content:"✓ "; } .steps li.now::before { content:"→ "; } .steps li::before { content:"· "; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; max-width:760px; margin:20px auto -10px; padding:0 28px; }
+  .tools a, .tools button { border:1px solid var(--line); background:var(--card); border-radius:9px; padding:7px 12px; font:inherit; font-size:.85rem; color:var(--ink); text-decoration:none; cursor:pointer; }
+  .auditbox { max-width:760px; margin:0 auto 50px; padding:0 28px; font-size:.88rem; }
+  .auditbox details { border:1px solid var(--line); border-radius:12px; padding:12px 14px; background:var(--card); }
+  .auditbox li { margin:6px 0; } .auditbox .why { color:var(--accent); font-weight:600; }
+  .note { background:#f6efe2; border-radius:12px; padding:14px 16px; margin-top:16px; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  @media print { .top, .wrap, .tools, .auditbox { display:none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/static/logo.svg" alt="" width="28" height="28">Sourced</div>
+  <span class="badge" id="badge">checking…</span>
+</header>
+<div class="wrap">
+  <h1 class="hero">A one-page brief on any topic, where every number links to its source.</h1>
+  <p class="sub">Built from Wikipedia, official World Bank statistics, research papers and links you add. Every number is
+    checked against the source it cites, and anything that doesn't match is removed and listed.</p>
+  <form id="form">
+    <label for="topic">Topic</label>
+    <input id="topic" maxlength="300" placeholder="e.g. Electric vehicle adoption in Norway" autocomplete="off" required>
+    <details><summary>Add your own sources (optional)</summary>
+      <label for="urls" style="margin-top:10px">Links to public web pages, one per line (up to 5)</label>
+      <textarea id="urls" rows="3" placeholder="https://…"></textarea>
+    </details>
+    <div class="row"><button class="go" id="go" type="submit">Write the brief</button><span class="error" id="err" role="alert"></span></div>
+    <div class="ex" aria-label="Example topics">
+      <button type="button">Vietnam's economy</button><button type="button">Solid-state batteries</button>
+      <button type="button">Renewable energy in Germany</button><button type="button">Microfinance in Bangladesh</button>
+    </div>
+    <div class="status" id="status" hidden aria-live="polite"><ol class="steps" id="steps"></ol></div>
+  </form>
+</div>
+<div class="tools" id="tools" hidden>
+  <button id="print">Print / save PDF</button><a id="dlMd" href="#">Markdown</a><a id="dlHtml" href="#">HTML</a>
+</div>
+<div id="out"></div>
+<div class="auditbox" id="audit" hidden></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STEPS = ["Planning the research", "Collecting sources", "Writing the draft", "Checking every number", "Checking claims against sources"];
+fetch("/api/health").then(r => r.json()).then(h => {
+  $("#badge").textContent = h.ai ? (h.web_search ? "AI + web search" : "AI · open sources") : "AI key missing";
+}).catch(() => $("#badge").textContent = "offline");
+document.querySelectorAll(".ex button").forEach(b => b.onclick = () => { $("#topic").value = b.textContent; $("#topic").focus(); });
+
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#err").textContent = ""; $("#out").innerHTML = ""; $("#tools").hidden = true; $("#audit").hidden = true;
+  $("#go").disabled = true; $("#status").hidden = false; showSteps("");
+  try {
+    const r = await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: $("#topic").value, urls: $("#urls").value }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    poll(j.job);
+  } catch (ex) { fail(ex.message); }
+});
+function showSteps(now) {
+  const i = STEPS.indexOf(now);
+  $("#steps").innerHTML = STEPS.map((s, k) => `<li class="${k < i ? "done" : k === i ? "now" : ""}">${s}</li>`).join("");
+}
+function fail(msg) { $("#err").textContent = msg; $("#go").disabled = false; $("#status").hidden = true; }
+async function poll(id) {
+  try {
+    const r = await fetch(`/api/jobs/${id}`); const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    if (j.state === "running") { showSteps(j.step); return setTimeout(() => poll(id), 1000); }
+    $("#go").disabled = false; $("#status").hidden = true;
+    if (j.state === "refused") { $("#out").innerHTML = `<div class="wrap"><div class="note"><b>Not researched.</b> ${esc(j.error)}</div></div>`; return; }
+    if (j.state === "error") throw new Error(j.error);
+    const b = j.result;
+    if (b.status === "unanswerable" || b.status === "insufficient") {
+      $("#out").innerHTML = `<div class="wrap"><div class="note"><b>${b.status === "unanswerable" ? "Can't be known yet." : "Not enough sources."}</b> ${esc(b.message)}</div></div>`;
+      return;
+    }
+    $("#out").innerHTML = j.html;
+    $("#tools").hidden = false;
+    $("#dlMd").href = `/api/jobs/${id}/md`; $("#dlHtml").href = `/api/jobs/${id}/html`;
+    const a = b.audit;
+    $("#audit").hidden = false;
+    $("#audit").innerHTML = `<details><summary>How this brief was checked: ${a.claims_kept} of ${a.claims_drafted} claims kept, ${a.removed.length} removed, ${a.sources_found} sources consulted, ${b.seconds} s</summary>
+      ${a.removed.length ? `<p>Removed claims:</p><ul>${a.removed.map(x => `<li><span class="why">${esc(x.reason)}</span><br>${esc(x.text)}</li>`).join("")}</ul>` : "<p>No claims had to be removed.</p>"}
+      ${a.source_problems.length ? `<p>Source problems:</p><ul>${a.source_problems.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${b.consulted.length ? `<p>Consulted but not cited:</p><ul>${b.consulted.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a> · ${esc(s.publisher)}</li>`).join("")}</ul>` : ""}
+    </details>`;
+    $("#out").scrollIntoView({ behavior: "smooth" });
+  } catch (ex) { fail(ex.message); }
+}
+$("#print").onclick = () => window.print();
+</script>
+</body>
+</html>
