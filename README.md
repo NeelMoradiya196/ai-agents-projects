@@ -87,7 +87,6 @@ Full script names are listed in [section 17](#17-reproducibility).
 ## Author
 
 **Name:** Neel Moradiya  
-**University:** IIT Mandi  
 **Program:** B.Tech  
 **GitHub:** [@NeelMoradiya196](https://github.com/NeelMoradiya196)
 
