@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Sifter: customer reviews into themes and replies</title>
+<meta name="description" content="Upload customer reviews in any language and get themes, sentiment, urgent issues and reply drafts for a person to approve.">
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/static/logo.svg" alt="" width="30" height="30"><span>Review Sifter</span></div>
+  <span id="aiBadge" class="badge" title="Whether AI analysis is available on this server">checking…</span>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Turn a pile of reviews into what to fix, what to keep and what to reply.</h1>
+    <p>Any language, any export (Google, TripAdvisor, Zomato, Amazon, app stores, a spreadsheet). Spam and
+      duplicates are set aside, personal data is masked before the AI sees it, and reply drafts wait for your approval.</p>
+  </section>
+
+  <section class="card" id="inputCard" aria-label="Reviews to analyse">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="file">Upload a file</button>
+      <button role="tab" aria-selected="false" data-tab="paste">Paste reviews</button>
+      <button role="tab" aria-selected="false" data-tab="sample">Try the sample</button>
+    </div>
+    <div class="tabpanel" data-panel="file">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".csv,.tsv,.xlsx,.xls,.json,.jsonl,.txt">
+        <strong id="fileName">Choose a file or drop it here</strong>
+        <span>CSV, Excel, JSON or text · up to 2,000 reviews · columns are detected automatically</span>
+      </label>
+    </div>
+    <div class="tabpanel" data-panel="paste" hidden>
+      <label for="paste" class="sr">Reviews, separated by blank lines</label>
+      <textarea id="paste" rows="8" placeholder="Paste reviews here, with a blank line between reviews…"></textarea>
+    </div>
+    <div class="tabpanel" data-panel="sample" hidden>
+      <p class="muted">101 reviews of a fictional mountain hotel, written to be messy: Hindi, Hinglish, Spanish and French,
+        sarcasm, emoji, spam, duplicates, personal data and a prompt-injection attempt.</p>
+    </div>
+    <details class="settings">
+      <summary>Reply settings</summary>
+      <div class="grid">
+        <label>Business name<input id="business" maxlength="80" placeholder="e.g. Pine Ridge Retreat"></label>
+        <label>Sign replies as<input id="signature" maxlength="80" placeholder="e.g. Asha, Guest Relations"></label>
+        <label>Contact for unhappy customers<input id="contact" maxlength="120" placeholder="e.g. care@yourhotel.com"></label>
+        <label>Draft replies for
+          <select id="scope"><option value="negative">negative and mixed reviews</option><option value="all">all reviews</option></select>
+        </label>
+      </div>
+    </details>
+    <div class="actions">
+      <button class="primary" id="go">Analyse reviews</button>
+      <span id="formError" class="error" role="alert"></span>
+    </div>
+  </section>
+
+  <section class="card" id="progressCard" hidden aria-live="polite">
+    <div class="progress-head"><strong id="step">Starting…</strong><span id="elapsed" class="muted"></span></div>
+    <div class="bar"><span id="barFill"></span></div>
+    <p class="muted small" id="detected"></p>
+  </section>
+
+  <div id="results" hidden>
+    <section class="card summary">
+      <div class="summary-head">
+        <h2>Summary</h2>
+        <div class="downloads">
+          <a id="dlExcel" class="btn" href="#">Download Excel</a>
+          <button id="dlJson" class="btn">JSON</button>
+        </div>
+      </div>
+      <p id="summaryText" class="lead"></p>
+      <p id="summaryNote" class="muted small"></p>
+      <div class="tiles" id="tiles"></div>
+      <div class="sentbar" id="sentBar" aria-label="Sentiment split"></div>
+      <div class="legend" id="sentLegend"></div>
+      <div id="warnings"></div>
+    </section>
+
+    <section class="card">
+      <h2>Themes</h2>
+      <p class="muted small">Grouped by what the review is about. Counts and quotes come from the reviews themselves.</p>
+      <ol class="themes" id="themes"></ol>
+    </section>
+
+    <section class="card" id="attentionCard">
+      <h2>Needs attention</h2>
+      <div id="attention" class="attention"></div>
+    </section>
+
+    <section class="card">
+      <div class="summary-head">
+        <h2>Reply drafts</h2>
+        <button id="exportReplies" class="btn">Export approved replies</button>
+      </div>
+      <p class="muted small">Nothing is posted. Edit a draft, approve it, then copy or export. Drafts that offer
+        compensation, admit fault, claim a fix or contain personal data are held for editing.</p>
+      <div id="replies" class="replies"></div>
+    </section>
+
+    <section class="card">
+      <div class="summary-head">
+        <h2>All reviews</h2>
+        <div class="filters">
+          <label class="sr" for="search">Search reviews</label>
+          <input id="search" type="search" placeholder="Search…">
+          <label class="sr" for="filterSent">Filter by sentiment</label>
+          <select id="filterSent"><option value="">All sentiment</option><option>positive</option><option>negative</option><option>mixed</option><option>neutral</option><option value="set-aside">set aside</option></select>
+        </div>
+      </div>
+      <div class="tablewrap"><table id="table"><thead><tr><th>ID</th><th>Review</th><th>★</th><th>Sentiment</th><th>Theme</th><th>Lang</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">Review Sifter · open source · AI drafts are suggestions; a person approves every reply.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
