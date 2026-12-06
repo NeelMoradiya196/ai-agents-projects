@@ -1,5 +1,11 @@
 # Sawal Jawab — a campus FAQ agent that says "I don't know"
 
+### 🔗 Live demo: **<https://sawal-jawab-rzn7.onrender.com>**
+
+> The live demo answers from the UGAC website (courses, procedures, events). The PDFs are not
+> uploaded there. It runs on Render's free plan, so the first visit after a quiet spell takes
+> about a minute to wake up.
+
 Sawal Jawab ("question–answer") answers student questions **only** from a fixed set of
 institute sources: 11 PDFs (ordinance, academic handbook, curriculum, fee notices, bus schedule…)
 plus the **UG Academic Council website** (<https://ugac.iitmandi.ac.in>), including its
@@ -88,6 +94,10 @@ in earlier runs, so treat it as borderline.
    passed, but table layouts make that answer fragile, so check it against the PDF.
 5. **A retired model.** The first model we used was retired for new users mid-project. The
    model name now lives in `.env`, so changing it needs no code edit.
+6. **"User location is not supported."** The first deployment worked locally but every answer
+   failed online. Gemini's free tier checks the **server's** location, not the user's, and the
+   first Render region wasn't supported. **Fix:** redeploy in a US region. The page now explains
+   this error instead of showing "something went wrong".
 
 We did **not** tune the code to pass the remaining two tests, because that would only make the
 score look better without making the agent better.
@@ -153,6 +163,12 @@ python run_tests.py --retrieval-only # search step only, free and instant
 
 **Hit the free-tier limit?** Get a free key at <https://console.groq.com>, then set
 `LLM_PROVIDER=groq` and `GROQ_API_KEY=...` in `.env`.
+
+**Deploy your own (Render, free):** connect the repo as a Render web service (the included
+`render.yaml` has every setting), add `GEMINI_API_KEY` as an environment variable, and pick a
+**US region**. The build runs `crawl_site.py`, so the site answers from the UGAC website.
+Public visitors are limited to 8 questions a minute each (30 for the whole site) to protect the
+free AI quota, and the key never leaves the server.
 
 ## 8. The interface
 

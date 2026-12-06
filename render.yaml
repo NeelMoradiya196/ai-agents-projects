@@ -5,6 +5,7 @@ services:
     name: sawal-jawab
     runtime: python
     plan: free
+    region: oregon       # Gemini free tier rejects some regions; US works
     # The PDFs are not in the repo, so the live site answers from the UGAC website,
     # which is downloaded fresh on every deploy.
     buildCommand: pip install -r requirements.txt && python crawl_site.py
