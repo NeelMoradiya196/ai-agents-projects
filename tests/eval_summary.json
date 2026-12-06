@@ -1,0 +1,16 @@
+{
+  "topics": 25,
+  "passed": 25,
+  "briefs": 21,
+  "refused": 2,
+  "insufficient": 0,
+  "unanswerable": 2,
+  "coverage_warnings": 1,
+  "errors": 0,
+  "claims_kept": 221,
+  "claims_drafted": 223,
+  "numeric_claims_kept": 103,
+  "claims_removed": 2,
+  "median_seconds": 3.9,
+  "avg_sources_cited": 4.2
+}
