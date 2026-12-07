@@ -1,0 +1,9 @@
+flask>=3.0
+gunicorn>=22.0
+pandas>=2.2
+openpyxl>=3.1
+numpy>=1.26
+scikit-learn>=1.5
+google-genai>=1.0
+langdetect>=1.0.9
+vaderSentiment>=3.3.2

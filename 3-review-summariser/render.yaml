@@ -1,0 +1,26 @@
+# One-click deploy on Render (free plan): New + > Blueprint > pick this repo.
+# Then add GEMINI_API_KEY under Environment. Choose a US region: Gemini's free tier
+# rejects some server locations ("User location is not supported").
+services:
+  - type: web
+    name: review-sifter
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    # one worker: jobs are kept in memory; threads let progress polling run during an analysis
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 180
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: DISABLE_CACHE        # keep no uploaded review text on the server's disk
+        value: "1"
+      - key: MAX_REVIEWS
+        value: "1500"
+      - key: JOBS_PER_HOUR
+        value: "6"
+      - key: PYTHON_VERSION
+        value: 3.12.7
