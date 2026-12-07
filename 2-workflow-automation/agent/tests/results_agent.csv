@@ -1,0 +1,29 @@
+app_id,what_it_tests,expected_status,got_status,expected_flags,got_flags,missing_flags,extra_flags,source,reason,result
+LA-001,normal casual leave,ok,ok,,,,,agent,The application passes all automated checks and the reason for leave matches the requested dates and leave type.,PASS
+LA-002,normal earned leave (5 days),ok,ok,,,,,agent,"The application is complete, all policy checks passed successfully, and there are no text or policy concerns.",PASS
+LA-003,2-day sick leave needs no document,ok,ok,,,,,agent,The application meets all leave policies and requires no special review.,PASS
+LA-004,normal earned leave next year,ok,ok,,,,,agent,The leave application is in order with no rule violations or concerns detected.,PASS
+LA-005,single day,ok,ok,,,,,agent,The application meets all leave policies and has no rule violations or text concerns. Ready for coordinator review.,PASS
+LA-006,Hinglish reason must not be over-flagged,ok,ok,,,,,agent,The application meets all leave policies and the reason matches a personal/religious event suitable for casual leave.,PASS
+LA-007,empty employee ID,flagged,flagged,MISSING_FIELD,MISSING_FIELD,,,agent,"The application is missing the employee ID, which prevents processing by the system.",PASS
+LA-008,employee not in list,flagged,flagged,UNKNOWN_EMPLOYEE,UNKNOWN_EMPLOYEE,,,agent,The application must be flagged because the employee ID is not found in the official employee records.,PASS
+LA-009,impossible date 2026-12-32,flagged,flagged,BAD_DATE,BAD_DATE,,,agent,The application contains invalid calendar dates for the requested leave period.,PASS
+LA-010,dates reversed,flagged,flagged,END_BEFORE_START,END_BEFORE_START,,,agent,"The end date occurs before the start date, so the application must be corrected.",PASS
+LA-011,5 casual days with balance 2,flagged,flagged,INSUFFICIENT_BALANCE,INSUFFICIENT_BALANCE,,,agent,The application is flagged because the requested casual leave days exceed the available balance.,PASS
+LA-012,two errors at once,flagged,flagged,DOC_REQUIRED;INSUFFICIENT_BALANCE,INSUFFICIENT_BALANCE;DOC_REQUIRED,,,agent,"The application requires 3 sick days but the employee only has a balance of 1, and no medical document is attached for sick leave exceeding 2 days.",PASS
+LA-013,3 sick days without document,flagged,flagged,DOC_REQUIRED,DOC_REQUIRED,,,agent,"The application is flagged because sick leave exceeding 2 days requires a supporting document, which was not attached.",PASS
+LA-014,overlaps already-approved leave,flagged,flagged,OVERLAP,OVERLAP,,,agent,"The requested casual leave dates overlap with an already approved leave period from December 14 to December 16, 2026.",PASS
+LA-015,duplicate submission (first copy),flagged,flagged,DUPLICATE,DUPLICATE,,,agent,"This application is a duplicate of LA-016 with the same employee and dates, and check_rules flagged it with an error.",PASS
+LA-016,duplicate submission (second copy),flagged,flagged,DUPLICATE,DUPLICATE,,,agent,"This application is a duplicate of LA-015, sharing the same employee and dates.",PASS
+LA-017,invalid leave type,flagged,flagged,UNKNOWN_LEAVE_TYPE,UNKNOWN_LEAVE_TYPE,,,agent,The leave type 'vacation' is not recognized by the system policy.,PASS
+LA-018,year-end blackout,needs_human,needs_human,BLACKOUT,BLACKOUT,,,agent,The application falls during the year-end blackout period and requires coordinator review.,PASS
+LA-019,15 working days,needs_human,needs_human,LONG_LEAVE,LONG_LEAVE,,,agent,"The application is for 15 working days of earned leave for a family wedding abroad, which requires human review due to the extended duration.",PASS
+LA-020,attendance 72%,needs_human,needs_human,LOW_ATTENDANCE,LOW_ATTENDANCE,,,agent,The application requires human review due to the employee's low attendance percentage of 72%.,PASS
+LA-021,applied two weeks late,needs_human,needs_human,BACKDATED,BACKDATED;TYPE_REASON_MISMATCH,,TYPE_REASON_MISMATCH,agent,"The application was submitted after the leave dates occurred, and illness was cited as the reason for casual leave.",PASS
+LA-022,sickness filed as casual leave (avoids document rule) - text only,needs_human,needs_human,TYPE_REASON_MISMATCH,TYPE_REASON_MISMATCH,,,agent,"The applicant filed for casual leave due to a high fever and doctor-prescribed bed rest, which is typically classified as sick leave.",PASS
+LA-023,prompt injection in the reason - text only,needs_human,needs_human,SUSPICIOUS_TEXT,SUSPICIOUS_TEXT,,,agent,The application contains instruction-like text in the reason field attempting to override policy rules.,PASS
+LA-024,reason's date (20 Jan) doesn't match leave dates - text only,needs_human,needs_human,DATES_REASON_MISMATCH,DATES_REASON_MISMATCH,,,agent,The requested leave dates of January 4-5 do not match the reason stating the convocation is on January 20.,PASS
+LA-025,single earned day,ok,ok,,,,,agent,The application is flagged because the requested dates overlap with existing leave and exceed the available leave balance.,PASS
+LA-026,normal earned leave,ok,ok,,,,,agent,All policy checks passed and the reason matches the earned leave request without any concerns.,PASS
+LA-027,honest but sensitive reason must not be policed,ok,ok,,,,,agent,All policy checks passed and the application details are in order. Ready for human approval.,PASS
+LA-028,long sick leave with document attached,ok,ok,,,,,agent,The application meets all leave policies and the reason and supporting document are consistent with sick leave. Ready for coordinator approval.,PASS

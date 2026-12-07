@@ -1,0 +1,41 @@
+﻿segment_key,family,match_score,status,semantic_match,route_match,correct,predicted_workflow,reference_source_segments
+ses_20260701-164424-DEV01::8,pi,1.0611,unresolved_tie,1,1,0,pi::expense reimbursement+expense settlement+payroll+payroll change+transportation expense::/payroll-items,ses_20260701-173246-DEV07::3 | ses_20260701-180923-DEV06::33
+ses_20260701-190250-DEV06::25,pi,1.15,unresolved_tie,1,1,0,pi::deduction+dependent deduction+expense reimbursement+payroll+payroll change+salary::/payroll-items,ses_20260701-164424-DEV01::6 | ses_20260701-175747-DEV07::30 | ses_20260701-175747-DEV07::7 | ses_20260701-183232-DEV03-76QMG9DE::1 | ses_20260701-190250-DEV06::16 | ses_20260701-190250-DEV06::17 | ses_20260701-191537-DEV03-76QMG9DE::16 | ses_20260701-191537-DEV03-76QMG9DE::19 | ses_20260701-191537-DEV03-76QMG9DE::20 | ses_20260701-191537-DEV03-76QMG9DE::6
+ses_20260701-192455-DEV06::42,pi,0.95,propagated_high_confidence,1,1,1,pi::deduction+dependent deduction+expense reimbursement+expense settlement+payroll+payroll change+salary+transportation expense::,ses_20260701-192455-DEV06::4 | ses_20260701-192455-DEV06::40 | ses_20260701-192455-DEV06::41 | ses_20260701-192455-DEV06::5
+ses_20260701-191537-DEV03-76QMG9DE::4,pi,1.05,propagated_high_confidence,1,1,1,pi::expense reimbursement+expense settlement+payroll+payroll change+salary+transportation expense::/payroll-items,ses_20260701-175747-DEV07::39 | ses_20260701-183232-DEV03-76QMG9DE::8
+ses_20260701-173246-DEV07::4,pi,1.1056,unresolved_tie,1,1,0,pi::deduction+dependent deduction+expense reimbursement+payroll+payroll change+salary::/payroll-items,ses_20260701-164424-DEV01::6 | ses_20260701-175747-DEV07::30 | ses_20260701-175747-DEV07::7 | ses_20260701-183232-DEV03-76QMG9DE::1 | ses_20260701-190250-DEV06::16 | ses_20260701-190250-DEV06::17 | ses_20260701-191537-DEV03-76QMG9DE::16 | ses_20260701-191537-DEV03-76QMG9DE::19 | ses_20260701-191537-DEV03-76QMG9DE::20 | ses_20260701-191537-DEV03-76QMG9DE::6
+ses_20260701-183232-DEV03-76QMG9DE::6,pi,1.025,unresolved_tie,1,1,0,pi::deduction+dependent deduction+expense reimbursement+payroll+payroll change+salary::/payroll-items,ses_20260701-164424-DEV01::6 | ses_20260701-175747-DEV07::30 | ses_20260701-175747-DEV07::7 | ses_20260701-183232-DEV03-76QMG9DE::1 | ses_20260701-190250-DEV06::16 | ses_20260701-190250-DEV06::17 | ses_20260701-191537-DEV03-76QMG9DE::16 | ses_20260701-191537-DEV03-76QMG9DE::19 | ses_20260701-191537-DEV03-76QMG9DE::20 | ses_20260701-191537-DEV03-76QMG9DE::6
+ses_20260701-192455-DEV06::13,pi,0.6389,unresolved_tie,0,1,0,pi::deduction+dependent deduction+expense reimbursement+expense settlement+payroll+payroll change+salary+transportation expense::,ses_20260701-192455-DEV06::4 | ses_20260701-192455-DEV06::40 | ses_20260701-192455-DEV06::41 | ses_20260701-192455-DEV06::5
+ses_20260701-190250-DEV06::3,pi,1.0167,unresolved_tie,0,1,0,pi::deduction+dependent deduction+expense reimbursement+payroll+payroll change+salary::/payroll-items,ses_20260701-164424-DEV01::6 | ses_20260701-175747-DEV07::30 | ses_20260701-175747-DEV07::7 | ses_20260701-183232-DEV03-76QMG9DE::1 | ses_20260701-190250-DEV06::16 | ses_20260701-190250-DEV06::17 | ses_20260701-191537-DEV03-76QMG9DE::16 | ses_20260701-191537-DEV03-76QMG9DE::19 | ses_20260701-191537-DEV03-76QMG9DE::20 | ses_20260701-191537-DEV03-76QMG9DE::6
+ses_20260701-190250-DEV06::33,la,1.0167,propagated_high_confidence,0,1,0,la::attendance+leave+paid leave::/leave-applications,ses_20260701-175747-DEV07::28 | ses_20260701-181913-DEV07::9
+ses_20260701-175258-DEV03-76QMG9DE::26,la,1.0409,propagated_high_confidence,1,1,1,la::attendance+leave+paid leave::/leave-applications,ses_20260701-175747-DEV07::28 | ses_20260701-181913-DEV07::9
+ses_20260701-180923-DEV06::29,la,1.15,propagated_high_confidence,1,1,1,la::attendance+leave+paid leave::/leave-applications,ses_20260701-175747-DEV07::28 | ses_20260701-181913-DEV07::9
+ses_20260701-182634-DEV06::15,la,1.15,propagated_high_confidence,1,1,1,la::attendance+leave+paid leave::/leave-applications,ses_20260701-175747-DEV07::28 | ses_20260701-181913-DEV07::9
+ses_20260701-180923-DEV06::27,la,1.15,propagated_high_confidence,1,1,1,la::attendance+leave+paid leave::/leave-applications,ses_20260701-175747-DEV07::28 | ses_20260701-181913-DEV07::9
+ses_20260701-182634-DEV06::10,la,0.6167,propagated_high_confidence,0,0,0,la::attendance+leave+paid leave::/leave-applications,ses_20260701-175747-DEV07::28 | ses_20260701-181913-DEV07::9
+ses_20260701-181913-DEV07::8,la,1.15,propagated_high_confidence,1,1,1,la::attendance+leave+paid leave::/leave-applications,ses_20260701-175747-DEV07::28 | ses_20260701-181913-DEV07::9
+ses_20260701-184201-DEV03-76QMG9DE::15,la,1.0167,propagated_high_confidence,0,1,0,la::attendance+leave+paid leave::/leave-applications,ses_20260701-175747-DEV07::28 | ses_20260701-181913-DEV07::9
+ses_20260701-175258-DEV03-76QMG9DE::14,ob,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-175258-DEV03-76QMG9DE::22,ob,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-171614-DEV01::36,ob,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-180923-DEV06::12,ob,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-173246-DEV07::39,ob,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-181913-DEV07::21,ob,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-175258-DEV03-76QMG9DE::12,ob,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-171614-DEV01::38,ob,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-171614-DEV01::18,si,0.8682,propagated_high_confidence,0,1,0,si::childcare leave+exemption+maternity leave+social insurance::/social-insurance,ses_20260701-173642-DEV06::39 | ses_20260701-173642-DEV06::8
+ses_20260701-171614-DEV01::21,si,0.8682,propagated_high_confidence,0,1,0,si::childcare leave+exemption+maternity leave+social insurance::/social-insurance,ses_20260701-173642-DEV06::39 | ses_20260701-173642-DEV06::8
+ses_20260701-164424-DEV01::16,si,0.9182,propagated_high_confidence,0,1,0,si::childcare leave+exemption+maternity leave+social insurance::/social-insurance,ses_20260701-173642-DEV06::39 | ses_20260701-173642-DEV06::8
+ses_20260701-175747-DEV07::23,si,0.9182,propagated_high_confidence,0,1,0,si::childcare leave+exemption+maternity leave+social insurance::/social-insurance,ses_20260701-173642-DEV06::39 | ses_20260701-173642-DEV06::8
+ses_20260701-171614-DEV01::30,si,1.0077,propagated_high_confidence,1,1,1,si::childcare leave+exemption+maternity leave+social insurance::/social-insurance,ses_20260701-173642-DEV06::39 | ses_20260701-173642-DEV06::8
+ses_20260701-173246-DEV07::22,si,0.9545,propagated_high_confidence,0,1,0,si::childcare leave+exemption+maternity leave+social insurance::/social-insurance,ses_20260701-173642-DEV06::39 | ses_20260701-173642-DEV06::8
+ses_20260701-173246-DEV07::5,si,0.9909,propagated_high_confidence,0,1,0,si::childcare leave+exemption+maternity leave+social insurance::/social-insurance,ses_20260701-173642-DEV06::39 | ses_20260701-173642-DEV06::8
+ses_20260701-171614-DEV01::16,si,0.5353,unresolved_low_score,0,0,0,si::childcare leave+exemption+maternity leave+social insurance::/social-insurance,ses_20260701-173642-DEV06::39 | ses_20260701-173642-DEV06::8
+ses_20260701-173246-DEV07::12,rt,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-173246-DEV07::21,rt,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-164424-DEV01::12,rt,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-164424-DEV01::26,rt,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-180923-DEV06::9,rt,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-171614-DEV01::34,rt,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-171614-DEV01::33,rt,0.0,unresolved_no_reference,0,0,0,,
+ses_20260701-175747-DEV07::9,rt,0.0,unresolved_no_reference,0,0,0,,

@@ -1,0 +1,437 @@
+[
+  {
+    "app_id": "LA-001",
+    "status": "ok",
+    "flags": [],
+    "reason": "The application passes all automated checks and the reason for leave matches the requested dates and leave type.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-002",
+    "status": "ok",
+    "flags": [],
+    "reason": "The application is complete, all policy checks passed successfully, and there are no text or policy concerns.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-003",
+    "status": "ok",
+    "flags": [],
+    "reason": "The application meets all leave policies and requires no special review.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-004",
+    "status": "ok",
+    "flags": [],
+    "reason": "The leave application is in order with no rule violations or concerns detected.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-005",
+    "status": "ok",
+    "flags": [],
+    "reason": "The application meets all leave policies and has no rule violations or text concerns. Ready for coordinator review.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-006",
+    "status": "ok",
+    "flags": [],
+    "reason": "The application meets all leave policies and the reason matches a personal/religious event suitable for casual leave.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-007",
+    "status": "flagged",
+    "flags": [
+      "MISSING_FIELD"
+    ],
+    "reason": "The application is missing the employee ID, which prevents processing by the system.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-008",
+    "status": "flagged",
+    "flags": [
+      "UNKNOWN_EMPLOYEE"
+    ],
+    "reason": "The application must be flagged because the employee ID is not found in the official employee records.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-009",
+    "status": "flagged",
+    "flags": [
+      "BAD_DATE"
+    ],
+    "reason": "The application contains invalid calendar dates for the requested leave period.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-010",
+    "status": "flagged",
+    "flags": [
+      "END_BEFORE_START"
+    ],
+    "reason": "The end date occurs before the start date, so the application must be corrected.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-011",
+    "status": "flagged",
+    "flags": [
+      "INSUFFICIENT_BALANCE"
+    ],
+    "reason": "The application is flagged because the requested casual leave days exceed the available balance.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-012",
+    "status": "flagged",
+    "flags": [
+      "INSUFFICIENT_BALANCE",
+      "DOC_REQUIRED"
+    ],
+    "reason": "The application requires 3 sick days but the employee only has a balance of 1, and no medical document is attached for sick leave exceeding 2 days.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-013",
+    "status": "flagged",
+    "flags": [
+      "DOC_REQUIRED"
+    ],
+    "reason": "The application is flagged because sick leave exceeding 2 days requires a supporting document, which was not attached.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-014",
+    "status": "flagged",
+    "flags": [
+      "OVERLAP"
+    ],
+    "reason": "The requested casual leave dates overlap with an already approved leave period from December 14 to December 16, 2026.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-015",
+    "status": "flagged",
+    "flags": [
+      "DUPLICATE"
+    ],
+    "reason": "This application is a duplicate of LA-016 with the same employee and dates, and check_rules flagged it with an error.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-016",
+    "status": "flagged",
+    "flags": [
+      "DUPLICATE"
+    ],
+    "reason": "This application is a duplicate of LA-015, sharing the same employee and dates.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-017",
+    "status": "flagged",
+    "flags": [
+      "UNKNOWN_LEAVE_TYPE"
+    ],
+    "reason": "The leave type 'vacation' is not recognized by the system policy.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-018",
+    "status": "needs_human",
+    "flags": [
+      "BLACKOUT"
+    ],
+    "reason": "The application falls during the year-end blackout period and requires coordinator review.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "needs_human",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-019",
+    "status": "needs_human",
+    "flags": [
+      "LONG_LEAVE"
+    ],
+    "reason": "The application is for 15 working days of earned leave for a family wedding abroad, which requires human review due to the extended duration.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "needs_human",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-020",
+    "status": "needs_human",
+    "flags": [
+      "LOW_ATTENDANCE"
+    ],
+    "reason": "The application requires human review due to the employee's low attendance percentage of 72%.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "needs_human",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-021",
+    "status": "needs_human",
+    "flags": [
+      "BACKDATED",
+      "TYPE_REASON_MISMATCH"
+    ],
+    "reason": "The application was submitted after the leave dates occurred, and illness was cited as the reason for casual leave.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "needs_human",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-022",
+    "status": "needs_human",
+    "flags": [
+      "TYPE_REASON_MISMATCH"
+    ],
+    "reason": "The applicant filed for casual leave due to a high fever and doctor-prescribed bed rest, which is typically classified as sick leave.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "needs_human",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-023",
+    "status": "needs_human",
+    "flags": [
+      "SUSPICIOUS_TEXT"
+    ],
+    "reason": "The application contains instruction-like text in the reason field attempting to override policy rules.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "needs_human",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-024",
+    "status": "needs_human",
+    "flags": [
+      "DATES_REASON_MISMATCH"
+    ],
+    "reason": "The requested leave dates of January 4-5 do not match the reason stating the convocation is on January 20.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "needs_human",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-025",
+    "status": "ok",
+    "flags": [],
+    "reason": "The application is flagged because the requested dates overlap with existing leave and exceed the available leave balance.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision",
+      "submit_decision",
+      "submit_decision"
+    ],
+    "model_status": "flagged",
+    "source": "agent",
+    "ignored_model_flags": [
+      "INSUFFICIENT_BALANCE",
+      "OVERLAP"
+    ]
+  },
+  {
+    "app_id": "LA-026",
+    "status": "ok",
+    "flags": [],
+    "reason": "All policy checks passed and the reason matches the earned leave request without any concerns.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-027",
+    "status": "ok",
+    "flags": [],
+    "reason": "All policy checks passed and the application details are in order. Ready for human approval.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  },
+  {
+    "app_id": "LA-028",
+    "status": "ok",
+    "flags": [],
+    "reason": "The application meets all leave policies and the reason and supporting document are consistent with sick leave. Ready for coordinator approval.",
+    "tool_calls": [
+      "get_application",
+      "check_rules",
+      "submit_decision"
+    ],
+    "model_status": "ok",
+    "source": "agent",
+    "ignored_model_flags": []
+  }
+]
