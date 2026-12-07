@@ -1,0 +1,18 @@
+# secrets
+.env
+# the PDFs stay on your laptop only
+Docs/
+*.pdf
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# your private key folder and the extra local clone
+private api/
+sawal_jawab/
+.playwright-mcp/
+# mood-board screenshots (someone else's content - keep local)
+Design Insipration/
+# downloaded website text (re-create with: python crawl_site.py)
+web_cache/

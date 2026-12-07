@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sawal Jawab logo">
+  <title>Sawal Jawab</title>
+  <defs>
+    <!-- blue-hour cobalt: window glow (top) to night navy (bottom) -->
+    <linearGradient id="sj-bg" x1="10" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3a6fe0"/>
+      <stop offset="1" stop-color="#132c6e"/>
+    </linearGradient>
+    <radialGradient id="sj-glow" cx="50" cy="10" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9dbcff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#9dbcff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#sj-bg)"/>
+  <rect width="64" height="64" rx="16" fill="url(#sj-glow)"/>
+  <!-- a question bubble that is also a document: folded top-right corner -->
+  <path d="M19 14h21l10 10v15.5a4.5 4.5 0 0 1-4.5 4.5H28.5L21 51v-7h-2a4.5 4.5 0 0 1-4.5-4.5v-21A4.5 4.5 0 0 1 19 14z" fill="#ffffff"/>
+  <path d="M40 14v6.5a3.5 3.5 0 0 0 3.5 3.5H50z" fill="#c3d3f7"/>
+  <!-- the answer: text lines, the last one shorter -->
+  <rect x="21" y="25" width="17" height="3.6" rx="1.8" fill="#1b429b"/>
+  <rect x="21" y="32.4" width="22" height="3.6" rx="1.8" fill="#1b429b" opacity="0.55"/>
+</svg>
