@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sourced logo">
+  <rect width="64" height="64" rx="12" fill="#121417"/>
+  <!-- a page whose last line ends in a citation mark -->
+  <rect x="15" y="16" width="34" height="4" rx="2" fill="#fff"/>
+  <rect x="15" y="26" width="34" height="4" rx="2" fill="#fff" opacity=".7"/>
+  <rect x="15" y="36" width="20" height="4" rx="2" fill="#fff" opacity=".7"/>
+  <rect x="38" y="33" width="11" height="15" rx="3" fill="#3b6cf0"/>
+  <rect x="42" y="37" width="3" height="7" rx="1" fill="#fff"/>
+</svg>

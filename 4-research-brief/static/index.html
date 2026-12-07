@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sourced: one-page research briefs where every number links to its source</title>
+<meta name="description" content="Type a topic, get a one-page brief from Wikipedia, World Bank data, research papers and your own links. Every number is checked against its source.">
+<meta name="theme-color" content="#eef0f3">
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/brief.css">
+<link rel="stylesheet" href="/static/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="26" height="26">Sourced</a>
+  <nav class="topnav">
+    <span class="badge" id="badge">checking…</span>
+    <a class="ghlink" href="https://github.com/NeelMoradiya196/research-brief" target="_blank" rel="noopener noreferrer">Source code</a>
+  </nav>
+</header>
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Research briefs that show their working.</h1>
+      <p class="sub">Type a topic. Sourced reads Wikipedia, World Bank statistics, research papers and any links you add,
+        writes a one-page brief, then checks every number against the passage it cites. Anything that doesn't match is removed.</p>
+    </div>
+    <figure class="specimen" aria-label="Example of how a claim is checked">
+      <figcaption>How a claim is checked</figcaption>
+      <p class="claim">Brazil produced <span class="num ok">69.9 million bags</span> of coffee in 2021, <span class="num ok">40%</span> of world production.<sup>[1]</sup></p>
+      <p class="verdict ok">Both numbers found in source 1 · “Brazilian Coffee Sustainability, Production, and Certification”, IntechOpen, 2022</p>
+      <p class="claim gone"><s>Coffee exports earned <span class="num">$9.2 billion</span> that year.</s><sup>[1]</sup></p>
+      <p class="verdict no">Removed: that number isn't in the cited source</p>
+    </figure>
+  </section>
+  <form id="form">
+    <label for="topic" class="sr">Topic</label>
+    <div class="searchrow">
+      <input id="topic" maxlength="300" placeholder="A topic or question, e.g. Electric vehicle adoption in Norway" autocomplete="off" required>
+      <button class="go" id="go" type="submit">Write brief</button>
+    </div>
+    <span class="error" id="err" role="alert"></span>
+    <div class="ex" aria-label="Example topics">
+      <span class="muted">Try</span>
+      <button type="button">Vietnam's economy</button><button type="button">Solid-state batteries</button>
+      <button type="button">Renewable energy in Germany</button><button type="button">Microfinance in Bangladesh</button>
+    </div>
+    <details><summary>Add your own sources</summary>
+      <label for="urls" class="hint">Links to public web pages, one per line (up to 5)</label>
+      <textarea id="urls" rows="3" placeholder="https://…"></textarea>
+    </details>
+    <div class="status" id="status" hidden aria-live="polite"><ol class="steps" id="steps"></ol></div>
+  </form>
+</div>
+<div class="tools" id="tools" hidden>
+  <button id="print">Print or save as PDF</button><a id="dlMd" href="#">Markdown</a><a id="dlHtml" href="#">HTML</a>
+</div>
+<div id="out"></div>
+<div class="auditbox" id="audit" hidden></div>
+<footer class="foot">Sourced is open source. Open sources can lag by a year or two, so check a figure's date before relying on it.</footer>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STEPS = ["Planning the research", "Collecting sources", "Writing the draft", "Checking every number", "Checking claims against sources"];
+fetch("/api/health").then(r => r.json()).then(h => {
+  $("#badge").textContent = h.ai ? (h.web_search ? "AI + web search" : "AI · open sources") : "AI key missing";
+  $("#badge").classList.toggle("off", !h.ai);
+}).catch(() => { $("#badge").textContent = "offline"; $("#badge").classList.add("off"); });
+document.querySelectorAll(".ex button").forEach(b => b.onclick = () => { $("#topic").value = b.textContent; $("#topic").focus(); });
+
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#err").textContent = ""; $("#out").innerHTML = ""; $("#tools").hidden = true; $("#audit").hidden = true;
+  $("#go").disabled = true; $("#status").hidden = false; showSteps("");
+  try {
+    const r = await fetch("/api/brief", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: $("#topic").value, urls: $("#urls").value }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    poll(j.job);
+  } catch (ex) { fail(ex.message); }
+});
+function showSteps(now) {
+  const i = STEPS.indexOf(now);
+  $("#steps").innerHTML = STEPS.map((s, k) => `<li class="${k < i ? "done" : k === i ? "now" : ""}">${s}</li>`).join("");
+}
+function fail(msg) { $("#err").textContent = msg; $("#go").disabled = false; $("#status").hidden = true; }
+async function poll(id) {
+  try {
+    const r = await fetch(`/api/jobs/${id}`); const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    if (j.state === "running") { showSteps(j.step); return setTimeout(() => poll(id), 1000); }
+    $("#go").disabled = false; $("#status").hidden = true;
+    if (j.state === "refused") { $("#out").innerHTML = `<div class="wrap"><div class="note"><b>Not researched.</b> ${esc(j.error)}</div></div>`; return; }
+    if (j.state === "error") throw new Error(j.error);
+    const b = j.result;
+    if (b.status === "unanswerable" || b.status === "insufficient") {
+      $("#out").innerHTML = `<div class="wrap"><div class="note"><b>${b.status === "unanswerable" ? "Can't be known yet." : "Not enough sources."}</b> ${esc(b.message)}</div></div>`;
+      return;
+    }
+    $("#out").innerHTML = j.html;
+    $("#tools").hidden = false;
+    $("#dlMd").href = `/api/jobs/${id}/md`; $("#dlHtml").href = `/api/jobs/${id}/html`;
+    const a = b.audit;
+    $("#audit").hidden = false;
+    $("#audit").innerHTML = `<details><summary>How this brief was checked: ${a.claims_kept} of ${a.claims_drafted} claims kept, ${a.removed.length} removed, ${a.sources_found} sources consulted, ${b.seconds} s</summary>
+      ${a.removed.length ? `<p>Removed claims:</p><ul>${a.removed.map(x => `<li><span class="why">${esc(x.reason)}</span><br>${esc(x.text)}</li>`).join("")}</ul>` : "<p>No claims had to be removed.</p>"}
+      ${a.source_problems.length ? `<p>Source problems:</p><ul>${a.source_problems.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${b.consulted.length ? `<p>Consulted but not cited:</p><ul>${b.consulted.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a> · ${esc(s.publisher)}</li>`).join("")}</ul>` : ""}
+    </details>`;
+    $("#out").scrollIntoView({ behavior: "smooth" });
+  } catch (ex) { fail(ex.message); }
+}
+$("#print").onclick = () => window.print();
+</script>
+</body>
+</html>
