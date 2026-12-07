@@ -62,5 +62,4 @@ Neel Moradiya ([@NeelMoradiya196](https://github.com/NeelMoradiya196))
 
 ## License
 
-Projects 1, 3 and 4 are MIT licensed; see the `LICENSE` file in each folder. Project 2 has no
-licence file, as in its original repository.
+MIT, see [LICENSE](LICENSE). Projects 1, 3 and 4 also carry their own copy of the MIT licence.
